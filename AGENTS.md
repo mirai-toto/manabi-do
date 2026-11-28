@@ -40,7 +40,7 @@ The pre-commit hook runs `flutter analyze` and `dart format --set-exit-if-change
 All under `scripts/` (details in `scripts/README.md`):
 
 - `content/fetch_content.sh`: downloads the content database pinned in `content.lock` into the app
-- `content/build_content.sh`: builds the content database from source instead, when working on the content pipeline
+- `content/use_local_content.sh`: puts manabi-content's working database in the app to test a content change without a release (`--install` builds and installs on the emulator, `--restore` goes back to the pin)
 - `run/`: launch the app for a human: Linux via Docker, Windows, web (local server), and widgetbook
 - `design/build_design_reference.sh`: builds and serves the design reference (colour tokens with contrast grades, dimension and type scales, every widget live)
 - `design/widget_inventory.py`: groups widgets by purpose; flags overlaps, dead code and widgets bypassing the design system

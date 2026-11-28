@@ -17,7 +17,7 @@ scripts/
     run-widgetbook-windows.ps1     # Launch widgetbook on Windows
   content/                         # get the content DB into the app
     fetch_content.sh               # download the release pinned in content.lock
-    build_content.sh               # build it from source instead, for pipeline work
+    use_local_content.sh           # use manabi-content's working database instead, to test a change
   design/                          # the design system reference
     build_design_reference.sh      # widgetbook build + page generation
     gen_design_reference.dart      # reads the theme source, writes the page
@@ -126,17 +126,21 @@ Two ways to get it, for two different jobs:
 
 ```bash
 scripts/content/fetch_content.sh    # the pinned release. What CI uses
-scripts/content/build_content.sh    # build from source, for pipeline work
+scripts/content/use_local_content.sh [--install]   # manabi-content's working db/, to test a change
+scripts/content/use_local_content.sh --restore     # back to the pinned release
 ```
 
 `fetch_content.sh` caches under `~/.cache/manabi-content`, verifies the checksum
 before and after it copies, and refuses a file that does not match.
 
-`build_content.sh` clones the content repo beside this one if it is missing,
-sets up its virtualenv, checks the two schema copies agree, builds, and copies
-the result in. Takes `--no-sentences` to skip the slow pass and `--sync` to
-re-seed from upstream first. Its output is a local build, not a release, so
-`content.lock` still decides what CI ships.
+`use_local_content.sh` copies `../manabi-content/db/manabi_do_content.db` (or
+`CONTENT_REPO`) into the app, uncommitted changes included, after checking its
+schema is the app's. The app swaps its content in only when the `content.lock`
+tag changes, so it sets a `<release>-local-<time>` tag, new on every run, and
+saves the real pin. `--install` also builds the debug APK and installs it on the
+emulator (`ADB`, `WINTMP`). `--restore` puts the pin back and fetches the
+release. The pre-commit hook refuses a commit while the local tag is there, so
+CI always ships a real release.
 
 The asset is gitignored, which means `git clean -fdX` deletes it. Re-run the
 fetch. See `docs/03_database.md` for the schema.
