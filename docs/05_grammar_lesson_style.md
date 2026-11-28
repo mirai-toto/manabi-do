@@ -6,7 +6,7 @@
 > under `content/grammar/`, not in this repository. Its pipeline compiles
 > them into the shipped database.
 
-This document defines the voice, structure, and quality bar for all grammar lesson content in Manabi Do. Content is authored in Markdown (`.md` files as drafts) and then expressed as JSON block files (`.json`) for the app. See `docs/04_grammar_lesson_widgets.md` for the block spec.
+This document defines the voice, structure, and quality bar for all grammar lesson content in Manabi Do. Content is authored in Markdown (`.md` files as drafts) and then expressed as JSON block files (`.json`) for the app. See [manabi-content's `docs/03_grammar_lessons.md`](https://github.com/mirai-toto/manabi-content/blob/main/docs/03_grammar_lessons.md) for the block spec.
 
 ---
 
