@@ -5,11 +5,11 @@ import '../../../providers/srs_cards_provider.dart';
 
 import '../../../../core/srs/srs_level.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../data/database/app_database.dart';
 import '../../../../core/theme/jlpt_level.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../providers/kanji_provider.dart';
 import '../../../widgets/widgets.dart';
-import 'kanji_group_selector.dart';
 
 /// Shows `KanjiLevelHeader`, `KanjiGrid`, and practice/writing-session
 /// shortcuts for a single kanji group.
@@ -37,9 +37,12 @@ class KanjiGroupView extends ConsumerWidget {
       return const Center(child: AppSpinner.page());
     }
 
-    final allKanji = kanjiAsync.asData?.value.kanji ?? [];
-    final start = groupIndex * kKanjiGroupSize;
-    final groupKanji = allKanji.skip(start).take(kKanjiGroupSize).toList();
+    final List<KanjiGroup> groups = kanjiAsync.asData?.value.groups ?? [];
+    if (groupIndex >= groups.length) return const SizedBox.shrink();
+    final int start = groups
+        .take(groupIndex)
+        .fold(0, (n, g) => n + g.kanji.length);
+    final List<Kanji> groupKanji = groups[groupIndex].kanji;
     final groupIds = groupKanji.map((k) => k.id).toSet();
     final learnedCount = groupKanji
         .where((k) => isSrsKnown(srsCards[k.id]))
@@ -54,7 +57,7 @@ class KanjiGroupView extends ConsumerWidget {
           KanjiLevelHeader(
             level: level,
             label:
-                '${context.l10n.groupN(groupIndex + 1)} · ${start + 1}–${start + groupKanji.length}',
+                '${context.l10n.groupN(groups[groupIndex].number)} · ${start + 1}–${start + groupKanji.length}',
             color: color,
             onBack: onBack,
           ),

@@ -66,8 +66,17 @@ extension KanjiQueries on AppDatabase {
     return byLevel;
   }
 
+  /// A level's kanji in study order: by group, then by code point within a
+  /// group. The order used to be implicit, rows as SQLite happened to return
+  /// them, and the groups were cut from it.
   Stream<List<Kanji>> watchKanjiByLevel(String level) =>
-      (select(kanjis)..where((k) => k.jlptLevel.equals(level))).watch();
+      (select(kanjis)
+            ..where((k) => k.jlptLevel.equals(level))
+            ..orderBy([
+              (k) => OrderingTerm.asc(k.groupIndex),
+              (k) => OrderingTerm.asc(k.id),
+            ]))
+          .watch();
 
   Stream<Kanji?> watchKanjiById(int id) =>
       (select(kanjis)..where((k) => k.id.equals(id))).watchSingleOrNull();

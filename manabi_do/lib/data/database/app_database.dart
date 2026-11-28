@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 33;
+  int get schemaVersion => 34;
 
   /// Upgrades are generated, not hand-written.
   ///
@@ -246,6 +246,18 @@ class AppDatabase extends _$AppDatabase {
       // pipeline. Empty until the matching asset replaces the content.
       from32To33: (m, schema) async {
         await m.createTable(schema.sentenceWords);
+      },
+
+      // Kanji groups become data. Filled here with the groups the app used to
+      // cut, 20 per level in code point order, so nothing moves until the
+      // matching asset replaces the content.
+      from33To34: (m, schema) async {
+        await m.addColumn(schema.kanjis, schema.kanjis.groupIndex);
+        await m.database.customStatement(
+          'UPDATE kanjis SET group_index = (SELECT (COUNT(*) - 1) / 20 + 1 '
+          'FROM kanjis k WHERE k.jlpt_level = kanjis.jlpt_level '
+          'AND k.id <= kanjis.id)',
+        );
       },
     ),
   );

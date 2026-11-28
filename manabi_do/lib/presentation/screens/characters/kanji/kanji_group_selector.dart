@@ -5,13 +5,12 @@ import '../../../providers/srs_cards_provider.dart';
 
 import '../../../../core/srs/srs_level.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../data/database/app_database.dart';
 import '../../../../core/theme/jlpt_level.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/level_label.dart';
 import '../../../providers/kanji_provider.dart';
 import '../../../widgets/widgets.dart';
-
-const kKanjiGroupSize = 20;
 
 /// Shows group cards for one kanji JLPT level with SRS progress. Navigates into
 /// `KanjiGroupView` on tap; back button calls `onBack`.
@@ -34,8 +33,8 @@ class KanjiGroupSelector extends ConsumerWidget {
     final srsCards = ref.watch(srsCardsProvider('kanji')).asData?.value ?? {};
     final color = levelColor(level);
 
-    final kanjiList = kanjiAsync.asData?.value.kanji ?? [];
-    final groupCount = (kanjiList.length / kKanjiGroupSize).ceil();
+    final List<KanjiGroup> groups = kanjiAsync.asData?.value.groups ?? [];
+    final int groupCount = groups.length;
 
     return ScrollFade(
       builder: (controller) => ListView(
@@ -66,12 +65,13 @@ class KanjiGroupSelector extends ConsumerWidget {
               padding: const EdgeInsets.all(AppDimens.spaceMd),
               child: Column(
                 children: List.generate(groupCount, (i) {
-                  final start = i * kKanjiGroupSize;
-                  final end = (start + kKanjiGroupSize).clamp(
-                    0,
-                    kanjiList.length,
-                  );
-                  final groupKanji = kanjiList.sublist(start, end);
+                  // Groups have any size, so a group's place in the level is
+                  // the count of kanji before it.
+                  final int start = groups
+                      .take(i)
+                      .fold(0, (n, g) => n + g.kanji.length);
+                  final List<Kanji> groupKanji = groups[i].kanji;
+                  final int end = start + groupKanji.length;
                   final learnedCount = groupKanji
                       .where((k) => isSrsKnown(srsCards[k.id]))
                       .length;
@@ -84,7 +84,7 @@ class KanjiGroupSelector extends ConsumerWidget {
                       bottom: i < groupCount - 1 ? AppDimens.spaceSm : 0,
                     ),
                     child: StudyGroupCard(
-                      title: context.l10n.groupN(i + 1),
+                      title: context.l10n.groupN(groups[i].number),
                       rangeLabel:
                           '${start + 1}–$end · $learnedCount / ${groupKanji.length}',
                       progress: progress,

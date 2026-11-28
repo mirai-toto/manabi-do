@@ -100,6 +100,18 @@ class Kanjis extends Table with TableInfo<Kanjis, Kanji> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _groupIndexMeta = const VerificationMeta(
+    'groupIndex',
+  );
+  late final GeneratedColumn<int> groupIndex = GeneratedColumn<int>(
+    'group_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -111,6 +123,7 @@ class Kanjis extends Table with TableInfo<Kanjis, Kanji> {
     svg,
     grade,
     freq,
+    groupIndex,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -185,6 +198,12 @@ class Kanjis extends Table with TableInfo<Kanjis, Kanji> {
         freq.isAcceptableOrUnknown(data['freq']!, _freqMeta),
       );
     }
+    if (data.containsKey('group_index')) {
+      context.handle(
+        _groupIndexMeta,
+        groupIndex.isAcceptableOrUnknown(data['group_index']!, _groupIndexMeta),
+      );
+    }
     return context;
   }
 
@@ -230,6 +249,10 @@ class Kanjis extends Table with TableInfo<Kanjis, Kanji> {
         DriftSqlType.int,
         data['${effectivePrefix}freq'],
       ),
+      groupIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}group_index'],
+      )!,
     );
   }
 
@@ -257,6 +280,11 @@ class Kanji extends DataClass implements Insertable<Kanji> {
   /// does not rank.
   final int? grade;
   final int? freq;
+
+  /// The study group within its JLPT level, numbered from 1, any size. Stored
+  /// rather than cut from the code point order, so the content can move a
+  /// kanji into a given group without shifting every kanji after it.
+  final int groupIndex;
   const Kanji({
     required this.id,
     required this.character,
@@ -267,6 +295,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
     this.svg,
     this.grade,
     this.freq,
+    required this.groupIndex,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -286,6 +315,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
     if (!nullToAbsent || freq != null) {
       map['freq'] = Variable<int>(freq);
     }
+    map['group_index'] = Variable<int>(groupIndex);
     return map;
   }
 
@@ -302,6 +332,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
           ? const Value.absent()
           : Value(grade),
       freq: freq == null && nullToAbsent ? const Value.absent() : Value(freq),
+      groupIndex: Value(groupIndex),
     );
   }
 
@@ -320,6 +351,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
       svg: serializer.fromJson<String?>(json['svg']),
       grade: serializer.fromJson<int?>(json['grade']),
       freq: serializer.fromJson<int?>(json['freq']),
+      groupIndex: serializer.fromJson<int>(json['group_index']),
     );
   }
   @override
@@ -335,6 +367,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
       'svg': serializer.toJson<String?>(svg),
       'grade': serializer.toJson<int?>(grade),
       'freq': serializer.toJson<int?>(freq),
+      'group_index': serializer.toJson<int>(groupIndex),
     };
   }
 
@@ -348,6 +381,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
     Value<String?> svg = const Value.absent(),
     Value<int?> grade = const Value.absent(),
     Value<int?> freq = const Value.absent(),
+    int? groupIndex,
   }) => Kanji(
     id: id ?? this.id,
     character: character ?? this.character,
@@ -358,6 +392,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
     svg: svg.present ? svg.value : this.svg,
     grade: grade.present ? grade.value : this.grade,
     freq: freq.present ? freq.value : this.freq,
+    groupIndex: groupIndex ?? this.groupIndex,
   );
   Kanji copyWithCompanion(KanjisCompanion data) {
     return Kanji(
@@ -372,6 +407,9 @@ class Kanji extends DataClass implements Insertable<Kanji> {
       svg: data.svg.present ? data.svg.value : this.svg,
       grade: data.grade.present ? data.grade.value : this.grade,
       freq: data.freq.present ? data.freq.value : this.freq,
+      groupIndex: data.groupIndex.present
+          ? data.groupIndex.value
+          : this.groupIndex,
     );
   }
 
@@ -386,7 +424,8 @@ class Kanji extends DataClass implements Insertable<Kanji> {
           ..write('jlptLevel: $jlptLevel, ')
           ..write('svg: $svg, ')
           ..write('grade: $grade, ')
-          ..write('freq: $freq')
+          ..write('freq: $freq, ')
+          ..write('groupIndex: $groupIndex')
           ..write(')'))
         .toString();
   }
@@ -402,6 +441,7 @@ class Kanji extends DataClass implements Insertable<Kanji> {
     svg,
     grade,
     freq,
+    groupIndex,
   );
   @override
   bool operator ==(Object other) =>
@@ -415,7 +455,8 @@ class Kanji extends DataClass implements Insertable<Kanji> {
           other.jlptLevel == this.jlptLevel &&
           other.svg == this.svg &&
           other.grade == this.grade &&
-          other.freq == this.freq);
+          other.freq == this.freq &&
+          other.groupIndex == this.groupIndex);
 }
 
 class KanjisCompanion extends UpdateCompanion<Kanji> {
@@ -428,6 +469,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
   final Value<String?> svg;
   final Value<int?> grade;
   final Value<int?> freq;
+  final Value<int> groupIndex;
   const KanjisCompanion({
     this.id = const Value.absent(),
     this.character = const Value.absent(),
@@ -438,6 +480,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
     this.svg = const Value.absent(),
     this.grade = const Value.absent(),
     this.freq = const Value.absent(),
+    this.groupIndex = const Value.absent(),
   });
   KanjisCompanion.insert({
     this.id = const Value.absent(),
@@ -449,6 +492,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
     this.svg = const Value.absent(),
     this.grade = const Value.absent(),
     this.freq = const Value.absent(),
+    this.groupIndex = const Value.absent(),
   }) : character = Value(character),
        meaning = Value(meaning),
        onReading = Value(onReading),
@@ -464,6 +508,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
     Expression<String>? svg,
     Expression<int>? grade,
     Expression<int>? freq,
+    Expression<int>? groupIndex,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -475,6 +520,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
       if (svg != null) 'svg': svg,
       if (grade != null) 'grade': grade,
       if (freq != null) 'freq': freq,
+      if (groupIndex != null) 'group_index': groupIndex,
     });
   }
 
@@ -488,6 +534,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
     Value<String?>? svg,
     Value<int?>? grade,
     Value<int?>? freq,
+    Value<int>? groupIndex,
   }) {
     return KanjisCompanion(
       id: id ?? this.id,
@@ -499,6 +546,7 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
       svg: svg ?? this.svg,
       grade: grade ?? this.grade,
       freq: freq ?? this.freq,
+      groupIndex: groupIndex ?? this.groupIndex,
     );
   }
 
@@ -532,6 +580,9 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
     if (freq.present) {
       map['freq'] = Variable<int>(freq.value);
     }
+    if (groupIndex.present) {
+      map['group_index'] = Variable<int>(groupIndex.value);
+    }
     return map;
   }
 
@@ -546,7 +597,8 @@ class KanjisCompanion extends UpdateCompanion<Kanji> {
           ..write('jlptLevel: $jlptLevel, ')
           ..write('svg: $svg, ')
           ..write('grade: $grade, ')
-          ..write('freq: $freq')
+          ..write('freq: $freq, ')
+          ..write('groupIndex: $groupIndex')
           ..write(')'))
         .toString();
   }
@@ -7323,6 +7375,7 @@ typedef $KanjisCreateCompanionBuilder =
       Value<String?> svg,
       Value<int?> grade,
       Value<int?> freq,
+      Value<int> groupIndex,
     });
 typedef $KanjisUpdateCompanionBuilder =
     KanjisCompanion Function({
@@ -7335,6 +7388,7 @@ typedef $KanjisUpdateCompanionBuilder =
       Value<String?> svg,
       Value<int?> grade,
       Value<int?> freq,
+      Value<int> groupIndex,
     });
 
 final class $KanjisReferences
@@ -7433,6 +7487,11 @@ class $KanjisFilterComposer extends Composer<_$AppDatabase, Kanjis> {
 
   ColumnFilters<int> get freq => $composableBuilder(
     column: $table.freq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7539,6 +7598,11 @@ class $KanjisOrderingComposer extends Composer<_$AppDatabase, Kanjis> {
     column: $table.freq,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $KanjisAnnotationComposer extends Composer<_$AppDatabase, Kanjis> {
@@ -7577,6 +7641,11 @@ class $KanjisAnnotationComposer extends Composer<_$AppDatabase, Kanjis> {
 
   GeneratedColumn<int> get freq =>
       $composableBuilder(column: $table.freq, builder: (column) => column);
+
+  GeneratedColumn<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => column,
+  );
 
   Expression<T> vocabularyKanjiRefs<T extends Object>(
     Expression<T> Function($VocabularyKanjiAnnotationComposer a) f,
@@ -7669,6 +7738,7 @@ class $KanjisTableManager
                 Value<String?> svg = const Value.absent(),
                 Value<int?> grade = const Value.absent(),
                 Value<int?> freq = const Value.absent(),
+                Value<int> groupIndex = const Value.absent(),
               }) => KanjisCompanion(
                 id: id,
                 character: character,
@@ -7679,6 +7749,7 @@ class $KanjisTableManager
                 svg: svg,
                 grade: grade,
                 freq: freq,
+                groupIndex: groupIndex,
               ),
           createCompanionCallback:
               ({
@@ -7691,6 +7762,7 @@ class $KanjisTableManager
                 Value<String?> svg = const Value.absent(),
                 Value<int?> grade = const Value.absent(),
                 Value<int?> freq = const Value.absent(),
+                Value<int> groupIndex = const Value.absent(),
               }) => KanjisCompanion.insert(
                 id: id,
                 character: character,
@@ -7701,6 +7773,7 @@ class $KanjisTableManager
                 svg: svg,
                 grade: grade,
                 freq: freq,
+                groupIndex: groupIndex,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $KanjisReferences(db, table, e)))
