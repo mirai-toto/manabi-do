@@ -55,7 +55,7 @@ you ask or when it's missing, so the everyday case is about a second.
 
 It must be served over HTTP. Opening `design-reference/index.html` from disk shows directory listings instead of widgets, because `file://` will not serve a folder's `index.html` and Flutter cannot boot from it either.
 
-Output is gitignored — rebuild it rather than committing it. See `docs/02_architecture.md` for what it checks. To browse widgets interactively instead, run `flutter run -t lib/widgetbook.dart`.
+Output is gitignored — rebuild it rather than committing it. See `scripts/README.md` for what it checks. To browse widgets interactively instead, run `flutter run -t lib/widgetbook.dart`.
 
 ### Linux
 

@@ -58,7 +58,7 @@ Pure rules that do not need the database (scheduling previews, queue budgets, re
 
 ## Navigation
 
-`ShellScreen` holds the five tabs (Home, Characters, Vocabulary, Grammar, Settings) in an `IndexedStack`, each with its own nested `Navigator`. A bottom bar or a side rail switches them, depending on the width (`09_functional_features.md`).
+`ShellScreen` holds the five tabs (Home, Characters, Vocabulary, Grammar, Settings) in an `IndexedStack`, each with its own nested `Navigator`. A bottom bar or a side rail switches them, depending on the width (`features.md`).
 
 Drill-down state (selected level, selected group) is lifted into Riverpod providers, so a tab re-tap or back can reset it step by step without `Navigator.pop` (`AGENTS.md`).
 
