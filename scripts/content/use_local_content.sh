@@ -5,6 +5,7 @@
 #   scripts/content/use_local_content.sh            # copy it in, mark the pin
 #   scripts/content/use_local_content.sh --install  # and build + install on the emulator
 #   scripts/content/use_local_content.sh --restore  # back to the pinned release
+#   scripts/content/use_local_content.sh --restore --install  # and put it on the emulator
 #
 # The app replaces its content only when the tag in manabi_do/content.lock
 # changes, so this sets a tag of its own, `<release>-local-<time>`, new on every
@@ -28,7 +29,27 @@ PKG="com.github.mirai_toto.manabi_do"
 
 read_tag() { grep -E '^tag[[:space:]]*=' "$LOCK" | head -1 | cut -d= -f2- | tr -d '[:space:]'; }
 
-if [ "${1:-}" = "--restore" ]; then
+# The phone only changes when a build with the new database is installed.
+install_on_emulator() {
+  ( cd "$ROOT/manabi_do" && flutter build apk --debug )
+  cp "$ROOT/manabi_do/build/app/outputs/flutter-apk/app-debug.apk" "$WINTMP/manabi-debug.apk"
+  timeout 120 "$ADB" install -r "$(wslpath -w "$WINTMP/manabi-debug.apk")" | tr -d '\r' | tail -1
+  timeout 20 "$ADB" shell am force-stop "$PKG"
+  timeout 20 "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  echo "installed and launched; the app swaps in this content on start (your progress is kept)"
+}
+
+restore=0
+install=0
+for arg in "$@"; do
+  case "$arg" in
+    --restore) restore=1 ;;
+    --install) install=1 ;;
+    *) echo "error: unknown option $arg (--install, --restore)" >&2; exit 1 ;;
+  esac
+done
+
+if [ "$restore" -eq 1 ]; then
   if [ -f "$SAVED" ]; then
     cp "$SAVED" "$LOCK"
     rm -f "$SAVED"
@@ -36,15 +57,14 @@ if [ "${1:-}" = "--restore" ]; then
   case "$(read_tag)" in
     *-local*) echo "error: content.lock still has a local tag and no saved pin; restore it from git" >&2; exit 1 ;;
   esac
-  exec "$ROOT/scripts/content/fetch_content.sh"
+  "$ROOT/scripts/content/fetch_content.sh"
+  if [ "$install" -eq 1 ]; then
+    install_on_emulator
+  else
+    echo "The emulator keeps the local content until a build is installed: add --install."
+  fi
+  exit 0
 fi
-
-install=0
-case "${1:-}" in
-  "") ;;
-  --install) install=1 ;;
-  *) echo "error: unknown option $1 (--install or --restore)" >&2; exit 1 ;;
-esac
 
 SOURCE="$CONTENT_REPO/db/$ASSET"
 [ -f "$SOURCE" ] || { echo "error: no database at $SOURCE; set CONTENT_REPO" >&2; exit 1; }
@@ -73,11 +93,6 @@ $(git -C "$CONTENT_REPO" status --porcelain db | grep -q . && echo 'with uncommi
 echo "in place at manabi_do/assets/$ASSET, content.lock tag $tag"
 
 if [ "$install" -eq 1 ]; then
-  ( cd "$ROOT/manabi_do" && flutter build apk --debug )
-  cp "$ROOT/manabi_do/build/app/outputs/flutter-apk/app-debug.apk" "$WINTMP/manabi-debug.apk"
-  timeout 120 "$ADB" install -r "$(wslpath -w "$WINTMP/manabi-debug.apk")" | tr -d '\r' | tail -1
-  timeout 20 "$ADB" shell am force-stop "$PKG"
-  timeout 20 "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  echo "installed and launched; the app swaps in this content on start (your progress is kept)"
+  install_on_emulator
 fi
-echo "Back to the release: scripts/content/use_local_content.sh --restore"
+echo "Back to the release: scripts/content/use_local_content.sh --restore --install"

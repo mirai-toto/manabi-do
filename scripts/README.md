@@ -127,7 +127,7 @@ Two ways to get it, for two different jobs:
 ```bash
 scripts/content/fetch_content.sh    # the pinned release. What CI uses
 scripts/content/use_local_content.sh [--install]   # manabi-content's working db/, to test a change
-scripts/content/use_local_content.sh --restore     # back to the pinned release
+scripts/content/use_local_content.sh --restore [--install]   # back to the pinned release
 ```
 
 `fetch_content.sh` caches under `~/.cache/manabi-content`, verifies the checksum
@@ -139,7 +139,8 @@ schema is the app's. The app swaps its content in only when the `content.lock`
 tag changes, so it sets a `<release>-local-<time>` tag, new on every run, and
 saves the real pin. `--install` also builds the debug APK and installs it on the
 emulator (`ADB`, `WINTMP`). `--restore` puts the pin back and fetches the
-release. The pre-commit hook refuses a commit while the local tag is there, so
+release; with `--install` it also reinstalls, since the emulator keeps
+whatever database its installed build carries. The pre-commit hook refuses a commit while the local tag is there, so
 CI always ships a real release.
 
 The asset is gitignored, which means `git clean -fdX` deletes it. Re-run the
