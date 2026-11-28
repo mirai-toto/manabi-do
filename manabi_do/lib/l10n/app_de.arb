@@ -145,6 +145,8 @@
   "posCounter": "Zählwort",
   "posAuxiliaryVerb": "Hilfsverb",
   "posAuxiliary": "Auxiliar",
+  "posCopula": "Kopula",
+  "posAuxiliaryAdjective": "Hilfsadjektiv",
   "posPreNounAdj": "Pränominales Adj.",
   "posAdjIxClass": "Adj. (ii/yoi)",
   "posPrenominalAdj": "Pränominales Adj.",

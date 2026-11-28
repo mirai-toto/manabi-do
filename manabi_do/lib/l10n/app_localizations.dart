@@ -688,6 +688,18 @@ abstract class AppLocalizations {
   /// **'Auxiliary'**
   String get posAuxiliary;
 
+  /// No description provided for @posCopula.
+  ///
+  /// In en, this message translates to:
+  /// **'Copula'**
+  String get posCopula;
+
+  /// No description provided for @posAuxiliaryAdjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Aux. adjective'**
+  String get posAuxiliaryAdjective;
+
   /// No description provided for @posPreNounAdj.
   ///
   /// In en, this message translates to:

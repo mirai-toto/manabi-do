@@ -336,6 +336,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get posAuxiliary => 'Auxiliar';
 
   @override
+  String get posCopula => 'Kopula';
+
+  @override
+  String get posAuxiliaryAdjective => 'Hilfsadjektiv';
+
+  @override
   String get posPreNounAdj => 'Pränominales Adj.';
 
   @override
