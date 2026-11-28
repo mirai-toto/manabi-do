@@ -1,6 +1,6 @@
 # Functional Features — Manabi Do
 
-What a learner can do in the app today, screen by screen. Improvement ideas are [GitHub issues](https://github.com/mirai-toto/manabi-do/issues).
+What a learner sees and does, screen by screen: what each screen shows, what each tap does, and the small behaviours that are easy to miss. It describes the experience, not the code: how it's built is in [architecture.md](architecture.md), and planned changes are [GitHub issues](https://github.com/mirai-toto/manabi-do/issues).
 
 ---
 
@@ -11,7 +11,8 @@ What a learner can do in the app today, screen by screen. Improvement ideas are 
 - Content is shown in the app language, falling back to English when a translation is missing:
   - Applies to word meanings, example sentence translations, and kanji detail example words
   - Each fallback shows an info pill; tapping it explains the text is in English because the translation is missing
-- Back navigation (intended): each tab keeps its own stack of screens; back closes one screen, then steps out of a group, then a level, then returns to the Home tab; back on Home exits the app
+- Back navigation: each tab keeps its own stack of screens; back closes one screen, then steps out of a group, then a level, then returns to the Home tab; back on Home exits the app
+- Details pile up: from a kanji to one of its words, to one of that word's sentences, to a kanji in it, and so on; back takes them off one at a time. Opening something already in the pile goes back to it instead of adding a second copy
 - Tapping the current tab in the bottom bar returns to that tab's root
 - Layout:
   - Narrow screens (portrait phone): bottom navigation bar
@@ -29,7 +30,7 @@ _Draft from the code; to review._
 Shown once, on first launch (and again after a progress reset). Every choice has a default and can be changed later in Settings.
 
 1. **Welcome**: pick the app language
-2. **Why this word order**: words are taught by how often they appear in written Japanese; the first level alone covers half of everything written (shown with a bar per level)
+2. **Why this word order**: words are taught by how often they appear in written Japanese, so the first levels already cover much of what you read (shown with a bar per level)
 3. **What to learn**: choose which sections show on Home (Kana, Kanji, Vocabulary)
 4. **Daily pace**: set new characters and new vocabulary per day, with an estimate of minutes per day
 5. **Daily reminder** (only on platforms with notifications): turn it on and pick a time, or "not now". Turning it on asks for notification permission right away
@@ -69,23 +70,27 @@ _Draft from the code; to review._
 
 Separate sections: Hiragana, Katakana, Kanji.
 
+Every character in a grid is coloured by how well it is known (the levels under Practice session); one never seen stays plain.
+
 ### Kana
 
-- Grid list; progress shown by color in the grid
-- Tap to hear the kana
-- Kana detail: due date, progress bar, reset button
+- Hiragana and Katakana tabs, each a grid of kana in their rows (あ row, か row…, then the voiced ones)
+- Tap a kana to open its detail sheet:
+  - The kana, its romaji, its row and its script, with audio playback
+  - How well it is known and when it is next due
+  - Reset this kana's progress, after a confirmation
   - No "mark as known" on purpose: knowledge is only validated through sessions
 
 ### Kanji
 
-- Split by JLPT level, then in groups of 20 so lists stay light
+- Split by JLPT level, then into study groups so lists stay light
 - Each group has its own progress bar
-- Same color grid as kana for a progress overview
+- Search: matches a kanji, its reading or its meaning
 - Kanji detail:
   - Audio playback
   - JLPT level
   - Readings: onyomi, kunyomi
-  - Animated stroke order, the stroke sequence listed below, and a practice button
+  - Animated stroke order, the stroke sequence listed below, and a button to practise drawing it
   - Example words: Japanese with furigana, meaning, word type (noun, numeral, adjective, verb...), and how common it is
   - Tap a word to open its word detail
 
@@ -95,7 +100,7 @@ Separate sections: Hiragana, Katakana, Kanji.
 
 - 5 levels, separated by commonality
 - Each level split into groups of 30 words
-- Word list split by status: due today, not started, known, etc.
+- A group's words in four piles, in this order: Due today, Learning, Not started, Known (remembered for a week or more); an empty pile is hidden
 - Same color logic as kana and kanji
 - Search bar:
   - Matches the word, its reading (typed in kana or romaji), or its meaning
@@ -111,8 +116,8 @@ Separate sections: Hiragana, Katakana, Kanji.
   - The sentence with furigana, the word highlighted, and its translation (English fallback pill when needed)
   - Audio playback
   - "Copy Japanese" and "Copy translation" buttons
-  - Words in this sentence: the taught words it contains, in order, each with reading, meaning and rarity, and the form the sentence uses when it is inflected ("as 作った"); tap to open the word. Particles and grammar words are left out. Worked out by the content pipeline from Tatoeba's curated word index, or its tokeniser for the third of sentences without one
-  - Kanji in this sentence: each with meaning, reading and level; tap to open the kanji detail. Only kanji the app teaches (the 2,226 with a JLPT level) are listed
+  - Words in this sentence: the taught words it contains, in order, each with reading, meaning and rarity, and the form the sentence uses when it is inflected ("as 作った"); tap to open the word. Particles and grammar words are left out
+  - Kanji in this sentence: each with meaning, reading and level; tap to open the kanji detail. Only kanji the app teaches are listed
   - Kanji in the word: each listed with meaning, reading, and level; tap to open the kanji detail
 
 ---
@@ -133,14 +138,7 @@ _Draft from the code; to review._
   - Lesson content made of blocks: text, section titles, grammar patterns, notes, lists, example tables, vocabulary tables, conjugation tables, comparisons, transform cards
   - "Mark as read" toggle at the bottom; read lessons count toward progress and unlock the next step
 - **Continue on Home**: opening a lesson counts as starting it, and Home offers to resume the last one
-- **Practice button** (floating, on a level and on a chapter, when it has exercises):
-  - Free practice over that level's or chapter's exercises; nothing is recorded in the SRS
-  - Exercise types:
-    - Flashcard: reveal and grade yourself, with a worked example
-    - Multiple choice: "What does this sentence mean?"
-    - Fill the gap: choose the word that fits the sentence
-    - Build the sentence: put the scrambled parts back in order
-    - Spot the error: pick the correct sentence out of two, then see an explanation
+- **Practice button** (floating, on a level and on a chapter, when it has exercises): free practice over that level's or chapter's exercises, nothing recorded in the SRS (types under Practice session, Exercises)
 
 ---
 
@@ -190,20 +188,35 @@ New kanji come from the lowest JLPT level that still has unseen ones (N5, then N
   - Summary shows "X of Y right", no streak or schedule, and offers another round
   - Grades can't be changed in the session review
 
-### Answering a question
+### Exercises
 
-- **Flashcard**: tap to reveal the answer, then grade yourself. No auto-advance
-- **Multiple choice and Sentence**: tap an option; it's marked right or wrong (small pop or shake), and the correct answer is highlighted if you were wrong
-  - Auto-advance on: graded automatically (right = Good, wrong = Again) and moves on after a short pause
-  - Auto-advance off: the grade buttons appear and you grade yourself; multiple choice also offers a link to the item's detail
-  - Auto-advance off, after answering: kanji and vocabulary options show an info icon, and tapping any option opens that kanji's or word's detail; the sentence exercise also offers "View sentence" (kana and grammar options open nothing)
-- **Writing**: once all strokes are drawn
-  - Auto-advance off: shows the number of wrong strokes, replays the correct stroke order if any were wrong, then grade buttons, retry, and a link to the kanji detail
-  - Auto-advance on: moves on after a short pause, without showing the correction
-  - Hint used: in a graded session it moves on automatically, whatever the setting (the hint gave the answer away)
-- Grade buttons follow the grading setting (4 grades or 2), and each one previews when the item would come back
-- Auto-advance is set per exercise type (Settings > Exercises, or the in-session sheet) and applies to graded sessions and free practice alike
-- In-session settings sheet: shows the settings of the exercise types in that session; a graded session also shows grading detail and hides the free practice length
+Each type, what it asks and how it is answered. Auto-advance is set per type (Settings > Exercises, or the in-session sheet) and applies to graded sessions and free practice alike.
+
+- **Flashcard** (kana, kanji, vocabulary, grammar): a prompt, Japanese to meaning or meaning to Japanese; tap to reveal the answer, then grade yourself. Grammar flashcards add a worked example. Never auto-advances
+- **Multiple choice** (kana, kanji, vocabulary, grammar): pick the answer from 4 to 8 options; grammar asks "What does this sentence mean?"
+- **Sentence** (vocabulary): choose the word that fills the gap in a sentence
+- **Fill the gap** (grammar): choose the form that fits the sentence
+- **Build the sentence** (grammar): put the scrambled parts back in order
+- **Spot the error** (grammar): pick the correct sentence of two, then read why the other is wrong. Never auto-advances
+- **Writing** (kanji): draw the kanji from its meaning; checked once all strokes are drawn
+
+Answering a choice (multiple choice, sentence, fill the gap): the option is marked right or wrong (small pop or shake), and the correct one is highlighted if you were wrong.
+
+- Auto-advance on: graded automatically (right = Good, wrong = Again), moves on after a short pause
+- Auto-advance off: the grade buttons appear and you grade yourself. Before moving on you can look closer:
+  - Kanji and vocabulary options show an info icon; tapping any option opens that kanji's or word's detail
+  - The sentence exercise also offers "View sentence"
+  - Kana and grammar options open nothing
+
+Writing:
+
+- Auto-advance off: shows the number of wrong strokes, replays the correct stroke order if any were wrong, then grade buttons, retry, and a link to the kanji detail
+- Auto-advance on: moves on after a short pause, without showing the correction
+- Hint used: in a graded session it moves on automatically, whatever the setting (the hint gave the answer away)
+
+Grade buttons follow the grading setting (4 grades or 2), and each one previews when the item would come back.
+
+The in-session settings sheet shows the settings of the exercise types in that session; a graded session also shows grading detail and hides the free practice length.
 
 ### Session review
 
@@ -213,7 +226,7 @@ New kanji come from the lowest JLPT level that still has unseen ones (N5, then N
   - Long meaning lists folded after 4, with "show all"
   - For writing: number of wrong strokes
   - How well the item is known, and when it comes back
-  - Change the grade (same scale as your grading setting); not offered in free practice
+  - Change the grade, for example from wrong to right after a misclick (same scale as your grading setting); not offered in free practice
   - Kanji items link to the kanji detail
 
 ### End-of-session summary
@@ -242,20 +255,19 @@ _Draft from the code; to review._
 - **Practice** (applies to every graded session):
   - Set how many new characters and new vocabulary to learn per day
   - Grading detail: either detailed (Again / Hard / Good / Easy) or simple (Not yet / Got it); free practice always uses the simple one
-- **Exercises**: one settings page per exercise type, shared by all sections; applies to both graded sessions and free practice unless noted
-  - Common settings:
-    - Free practice length: number of questions in a free practice session (all four types; graded sessions take everything due plus new up to the daily limits)
-    - Auto-advance (all but flashcard): move on automatically and score each answer, in graded sessions and free practice
-  - Flashcard (kana, kanji, vocabulary, grammar): a prompt is shown, the learner reveals the answer and grades themselves (either direction: Japanese to meaning, or meaning to Japanese)
-    - Show an example sentence on the card (only grammar flashcards have one)
-  - Multiple choice (kana, kanji, vocabulary, grammar): pick the right answer from a short list
+- **Exercises**: one settings page per exercise type (described under Practice session), shared by all sections; applies to both graded sessions and free practice unless noted
+  - Every type:
+    - Free practice length: number of questions in a free practice session (graded sessions take everything due plus new up to the daily limits)
+    - Auto-advance (all but flashcard)
+  - Flashcard: show an example sentence on the card (only grammar flashcards have one)
+  - Multiple choice:
     - Number of choices: 4 (default), 6, or 8
     - Furigana on the word being asked
-  - Sentence (vocabulary): choose the word that fills the gap in a sentence
+  - Sentence:
     - Furigana on the sentence and on the answer choices, set separately
     - Translation: always shown, shown on a button press, or never
     - Skip sentences that have no translation in the app language
-  - Writing (kanji): draw the kanji from its meaning
+  - Writing:
     - How strict stroke recognition is: strict / normal / lenient
     - Hint shown: meaning, readings, or both
     - Show the kanji outline while drawing
