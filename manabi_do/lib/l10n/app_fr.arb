@@ -1,11 +1,6 @@
 {
   "@@locale": "fr",
   "appTitle": "Manabi Do",
-  "tagline": "Apprends le japonais · hors ligne, à ton rythme",
-  "signInWithGoogle": "Connecte-toi avec Google",
-  "signInWithApple": "Connecte-toi avec Apple",
-  "continueAsGuest": "Continuer sans compte →",
-  "or": "ou",
   "sectionGrammar": "Grammaire",
   "sectionCharacters": "Caractères",
   "sectionVocabulary": "Vocabulaire",

@@ -3,7 +3,6 @@
 export 'common/action/app_button.dart';
 export 'common/action/copy_button.dart';
 export 'common/action/app_filter_chip.dart';
-export 'common/action/auth_button.dart';
 export 'common/action/speak_button.dart';
 
 // — input
@@ -41,7 +40,6 @@ export 'common/surface/tappable_surface.dart';
 // — decoration
 export 'common/decoration/app_emoji.dart';
 export 'common/decoration/slide_in.dart';
-export 'common/decoration/landing_hero_panel.dart';
 export 'common/decoration/scroll_fade.dart';
 export 'common/decoration/sheet_drag_handle.dart';
 

@@ -4,11 +4,6 @@
   "@appTitle": {
     "description": "The name of the application"
   },
-  "tagline": "Learn Japanese · offline, at your pace",
-  "signInWithGoogle": "Sign in with Google",
-  "signInWithApple": "Sign in with Apple",
-  "continueAsGuest": "Continue as guest →",
-  "or": "or",
   "sectionGrammar": "Grammar",
   "sectionCharacters": "Characters",
   "sectionVocabulary": "Vocabulary",

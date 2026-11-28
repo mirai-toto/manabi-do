@@ -14,7 +14,15 @@ enum AppButtonVariant { filled, tonal, outlined, text, danger }
 
 enum AppButtonSize { regular, small }
 
-/// Themed filled/outlined button with consistent padding and style.
+/// Themed filled/outlined button with consistent padding and style: the one
+/// button engine.
+///
+/// A second button widget is justified only when the affordance differs (a
+/// chip toggles, a bare icon has no button shape); a missing knob means adding
+/// a parameter here, however small the new widget would look. Content comes in
+/// typed slots ([label], [subtitle], [icon]), never a generic `child`: a button
+/// that can hold anything guarantees nothing. Dialog actions, icon-only taps
+/// and floating action buttons stay plain Material.
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;

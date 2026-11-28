@@ -1,11 +1,6 @@
 {
   "@@locale": "de",
   "appTitle": "Manabi Do",
-  "tagline": "Japanisch lernen · offline, in deinem Tempo",
-  "signInWithGoogle": "Mit Google anmelden",
-  "signInWithApple": "Mit Apple anmelden",
-  "continueAsGuest": "Als Gast fortfahren →",
-  "or": "oder",
   "sectionGrammar": "Grammatik",
   "sectionCharacters": "Zeichen",
   "sectionVocabulary": "Vokabular",
