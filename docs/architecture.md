@@ -143,7 +143,7 @@ The steps since v22, the baseline, are in `app_database.dart`.
 
 ## Grammar Lessons
 
-The lesson and exercise format is written down in [manabi-content's `docs/03_grammar_lessons.md`](https://github.com/mirai-toto/manabi-content/blob/main/docs/03_grammar_lessons.md), beside the lesson files.
+The lesson and exercise format is written down in [manabi-content's `docs/grammar_lessons.md`](https://github.com/mirai-toto/manabi-content/blob/main/docs/grammar_lessons.md), beside the lesson files.
 
 - `lib/data/grammar/grammar_models.dart` parses a lesson's `blocks_json` into `GrammarBlock`s and its exercises into `GrammarExercise`s. An unknown block type becomes `UnknownGrammarBlock` and renders nothing, so older app versions survive a new one; an unknown exercise type throws.
 - `lib/presentation/widgets/grammar/grammar_block_renderer.dart` maps each block to its widget in `widgets/grammar/blocks/`, reusing the common widgets (`JapaneseText`, `CardContainer`, `SectionLabel`, `PillBadge`).
