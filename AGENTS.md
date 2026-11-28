@@ -17,7 +17,6 @@ Offline Japanese learning app (kana, kanji, vocabulary, grammar) with FSRS space
 - `docs/02_architecture.md`: structure and data flow
 - `docs/09_functional_features.md`: what the app does, screen by screen
 - The backlog is GitHub issues (`gh issue list`), labelled `next`, `later` and `grammar`; content faults are manabi-content's issues
-- `docs/06_refactoring_goals.md`: ongoing refactors (e.g. the single `AppButton` engine)
 
 ## Commands
 
@@ -59,6 +58,7 @@ The `android/` scripts read the `ADB` variable for the Windows `adb.exe` path (s
 - **Theming**: colours from `context.tokens`, spacing and radii from `AppDimens`, text from `AppTextStyles`. No `Color(0xFF…)` or spacing literals in widgets. Use `.withValues(alpha:)`, not `.withOpacity()`.
 - **AppDimens scope**: app-wide design decisions only (spacing scale, radii, border weights). A one-off inside a single widget stays local as a file-level `const _kFoo`.
 - **i18n**: every visible string comes from `context.l10n`. Add new strings to `app_en.arb` (and `app_fr.arb`, `app_de.arb`), then run `flutter gen-l10n`. Japanese glyphs used as icons and brand names are not UI strings.
+- **Layers**: screens compose and navigate, notifiers derive state (no `BuildContext`, no navigation), services hold domain logic and are reached through their own provider, `AppDatabase` does every query, widgets render.
 - **Widgets render, callers decide**: widgets don't read providers to decide whether to show themselves or how to behave; the screen or body reads settings and passes them as parameters. A widget without `ref` is a `StatelessWidget`.
 - **Widget files**: grouped by feature under `lib/presentation/widgets/`, one widget per file, re-exported from the `widgets.dart` barrel that screens import.
 - **Buttons**: `AppButton` is the only button engine; extend it instead of adding a new button widget.
