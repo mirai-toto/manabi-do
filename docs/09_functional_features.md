@@ -1,6 +1,6 @@
 # Functional Features — Manabi Do
 
-What a learner can do in the app today, screen by screen. Improvement ideas live in [10_polish_backlog.md](10_polish_backlog.md).
+What a learner can do in the app today, screen by screen. Improvement ideas are [GitHub issues](https://github.com/mirai-toto/manabi-do/issues).
 
 ---
 

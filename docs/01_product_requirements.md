@@ -13,7 +13,7 @@ Items are ordered by priority. All must ship before App Store / Play Store publi
 
 **Out of scope for v1:** Google/Apple sign-in with server-side sync (requires a backend — far future).
 
-**Not urgent:** Tablet UI — visually intentional layouts on larger screens (see [10_polish_backlog.md](10_polish_backlog.md)).
+**Not urgent:** Tablet UI — visually intentional layouts on larger screens ([issue #42](https://github.com/mirai-toto/manabi-do/issues/42)).
 
 ---
 
@@ -181,7 +181,7 @@ Mobile-first. Two layout breakpoints:
 
 The navigation rail and bottom bar are hidden during active practice sessions. Escape key navigates back on desktop/Linux.
 
-Tablet support is not urgent. Today layouts adapt structurally at ≥600px (navigation rail, centred column up to 840px); layouts designed for larger screens are tracked in [10_polish_backlog.md](10_polish_backlog.md).
+Tablet support is not urgent. Today layouts adapt structurally at ≥600px (navigation rail, centred column up to 840px); layouts designed for larger screens are tracked in [issue #42](https://github.com/mirai-toto/manabi-do/issues/42).
 
 ---
 

@@ -17,7 +17,7 @@ Offline Japanese learning app (kana, kanji, vocabulary, grammar) with FSRS space
 - `docs/01_product_requirements.md`: scope and v1 status
 - `docs/02_architecture.md`: structure and data flow
 - `docs/09_functional_features.md`: what the app does, screen by screen
-- `docs/10_polish_backlog.md`: ranked improvement backlog
+- The backlog is GitHub issues (`gh issue list`), labelled `next`, `later` and `grammar`; content faults are manabi-content's issues
 - `docs/06_refactoring_goals.md`: ongoing refactors (e.g. the single `AppButton` engine)
 
 ## Commands
