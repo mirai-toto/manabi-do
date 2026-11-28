@@ -144,7 +144,7 @@ whatever database its installed build carries. The pre-commit hook refuses a com
 CI always ships a real release.
 
 The asset is gitignored, which means `git clean -fdX` deletes it. Re-run the
-fetch. See `docs/03_database.md` for the schema.
+fetch. The schema is in `docs/02_architecture.md`.
 
 ---
 
