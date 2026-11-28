@@ -6,7 +6,8 @@ What a learner can do in the app today, screen by screen. Improvement ideas are 
 
 ## General
 
-- Fully offline, no data collected: no account needed
+- Aimed at learners past the very start, but a complete beginner can still begin with kana and Japanese Basics
+- Fully offline, no data collected: no account needed; all progress stays on the device (sign-in and sync would need a backend, out of scope)
 - Content is shown in the app language, falling back to English when a translation is missing:
   - Applies to word meanings, example sentence translations, and kanji detail example words
   - Each fallback shows an info pill; tapping it explains the text is in English because the translation is missing
@@ -147,6 +148,21 @@ _Draft from the code; to review._
 
 _Draft from the code; to review._
 
+### How well an item is known
+
+Reviews are scheduled with FSRS (kana, kanji, vocabulary). Each item has one of six levels, from how long FSRS expects you to remember it (its stability):
+
+| Level | Stability |
+| --- | --- |
+| New | never seen |
+| Learning | in early learning |
+| Apprentice | under 7 days |
+| Familiar | 7 to 21 days |
+| Mastered | 21 to 90 days |
+| Expert | 90 days and more |
+
+New kanji come from the lowest JLPT level that still has unseen ones (N5, then N4…).
+
 ### During a session
 
 - History button in the top bar (once something is answered): opens the session review
@@ -157,7 +173,7 @@ _Draft from the code; to review._
 - **Graded sessions** (recorded in the SRS) start only from Home: today's session, or a deck row
 - **Free practice** (nothing recorded) starts from the practice buttons inside each section:
   - Kana: a practice button per tab (Hiragana, Katakana); mixes flashcards and multiple choice over the items due and new today
-  - Kanji: a practice button on a level or on a group of 20, opening a picker:
+  - Kanji: a practice button on a level or on a group, opening a picker:
     - Free practice (mixed: flashcard, multiple choice both ways, writing)
     - Writing only
     - Flashcard only
