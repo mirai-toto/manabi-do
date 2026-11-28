@@ -25,8 +25,6 @@ What a learner sees and does, screen by screen: what each screen shows, what eac
 
 ## Onboarding
 
-_Draft from the code; to review._
-
 Shown once, on first launch (and again after a progress reset). Every choice has a default and can be changed later in Settings.
 
 1. **Welcome**: pick the app language
@@ -40,8 +38,6 @@ A skip button appears on the last screen only.
 ---
 
 ## Home
-
-_Draft from the code; to review._
 
 - **Header**: today's date in Japanese and in the app language, and a streak pill
 - **Today's session** card:
@@ -124,8 +120,6 @@ Every character in a grid is coloured by how well it is known (the levels under 
 
 ## Grammar
 
-_Draft from the code; to review._
-
 - **Level selector**: Japanese Basics (language fundamentals), then JLPT N5 to N1
   - Only Basics and N5 have content so far
 - **Chapter list** (per level):
@@ -143,8 +137,6 @@ _Draft from the code; to review._
 ---
 
 ## Practice session
-
-_Draft from the code; to review._
 
 ### How well an item is known
 
@@ -249,8 +241,6 @@ The in-session settings sheet shows the settings of the exercise types in that s
 ---
 
 ## Settings
-
-_Draft from the code; to review._
 
 - **Practice** (applies to every graded session):
   - Set how many new characters and new vocabulary to learn per day
