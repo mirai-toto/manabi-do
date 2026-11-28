@@ -91,32 +91,32 @@ Every character in a grid is coloured by how well it is known (the levels under 
   - JLPT level
   - Readings: onyomi, kunyomi
   - Animated stroke order, the stroke sequence listed below, and a button to practise drawing it
-  - Example words: Japanese with furigana, meaning, word type (noun, numeral, adjective, verb...), and how common it is
+  - Example words: Japanese with furigana, meaning, word type (noun, numeral, adjective, verb...), and its level
   - Tap a word to open its word detail
 
 ---
 
 ## Vocabulary
 
-- 5 levels, separated by commonality
+- 5 levels, by how often a word appears in written Japanese: Most common, Very common, Common, Uncommon, Rare
 - Each level split into groups of 30 words
 - A group's words in four piles, in this order: Due today, Learning, Not started, Known (remembered for a week or more); an empty pile is hidden
 - Same color logic as kana and kanji
 - Search bar:
   - Matches the word, its reading (typed in kana or romaji), or its meaning
-  - Results ordered by commonality (most common first) and closeness to the search
-  - Filter results by commonality
+  - Results ordered by level (most common first) and closeness to the search
+  - Filter results by level
 - Word detail:
   - The word, with audio playback (like kana and kanji)
   - List of meanings, each with its labels as short pills (intr., coll., hon., comp.…): transitivity, usage, subject, dialect; pressing a pill spells it out
   - Word type (adverb, noun, etc.)
-  - Commonality
+  - Its level
   - Example sentences: furigana and translation; tap one to open its sentence detail
 - Sentence detail:
   - The sentence with furigana, the word highlighted, and its translation (English fallback pill when needed)
   - Audio playback
   - "Copy Japanese" and "Copy translation" buttons
-  - Words in this sentence: the taught words it contains, in order, each with reading, meaning and rarity, and the form the sentence uses when it is inflected ("as 作った"); tap to open the word. Particles and grammar words are left out
+  - Words in this sentence: the taught words it contains, in order, each with reading, meaning and level, and the form the sentence uses when it is inflected ("as 作った"); tap to open the word. Particles and grammar words are left out
   - Kanji in this sentence: each with meaning, reading and level; tap to open the kanji detail. Only kanji the app teaches are listed
   - Kanji in the word: each listed with meaning, reading, and level; tap to open the kanji detail
 
