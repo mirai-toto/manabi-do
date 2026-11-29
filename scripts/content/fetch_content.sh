@@ -11,8 +11,7 @@
 #   scripts/content/fetch_content.sh              # fetch what the lock says
 #   scripts/content/fetch_content.sh --update-lock  # record the hash after a fetch
 #
-# Needs the gh CLI, signed in. The content repo is private, so CI passes a
-# read-only token as GH_TOKEN — secrets.CONTENT_PAT.
+# Needs curl only: the content repo is public, so no token.
 set -euo pipefail
 
 REPO="mirai-toto/manabi-content"
@@ -49,8 +48,8 @@ if [ -f "$CACHED" ] && [ -n "$WANT_SHA" ] && [ "$(sha_of "$CACHED")" = "$WANT_SH
 else
   echo "downloading content $TAG from $REPO"
   rm -f "$CACHED"
-  gh release download "$TAG" --repo "$REPO" --pattern "$ASSET" --output "$CACHED" \
-    || { echo "error: could not download $TAG. Is the tag published, and is gh signed in?" >&2; exit 1; }
+  curl -fsSL --retry 3 -o "$CACHED" "https://github.com/$REPO/releases/download/$TAG/$ASSET" \
+    || { rm -f "$CACHED"; echo "error: could not download $TAG. Is the tag published?" >&2; exit 1; }
 fi
 
 GOT_SHA="$(sha_of "$CACHED")"

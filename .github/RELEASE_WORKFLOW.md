@@ -127,7 +127,6 @@ the jobs that run in that environment.
 | Secret | Where | Used by | For |
 | --- | --- | --- | --- |
 | `RELEASE_PAT` | repository | `semantic-release.yml`, `build-android.yml` (build) | Creates the app releases and uploads the Android build. Token `manabi-do-release-pat`. Not `GITHUB_TOKEN`: a release it publishes does not trigger `build-android.yml`. |
-| `CONTENT_PAT` | repository | `ci.yml`, `build-android.yml` (build) | Downloads the content database releases from mirai-toto/manabi-content. Token `manabi-content-read-only-pat`, Contents: Read on that repository only. |
 | `KEYSTORE_BASE64` | environment `internal` | `build-android.yml` (build) | The release signing keystore, base64. |
 | `KEYSTORE_PASSWORD` | environment `internal` | `build-android.yml` (build) | The keystore's password. |
 | `KEYSTORE_KEY_ALIAS` | environment `internal` | `build-android.yml` (build) | The signing key's name in the keystore. |
@@ -135,7 +134,7 @@ the jobs that run in that environment.
 | `PLAY_SERVICE_ACCOUNT_JSON` | environments `internal` and `production` | `build-android.yml` (deploy-internal, promote-production) | The Google Play service account key that uploads to the internal track and promotes to production. Set in both environments. |
 
 The four keystore secrets come from `scripts/setup/setup-android-signing.sh`.
-The tokens are fine-grained personal access tokens; when one expires, make a
+The token is a fine-grained personal access token; when it expires, make a
 new one with the same access and paste it into the same secret.
 
 ---
