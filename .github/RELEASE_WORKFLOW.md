@@ -9,12 +9,17 @@ This project uses automated semantic versioning while respecting protected branc
 ### CI Triggers
 
 - Pull requests
-- Pushes to any branch
+- Pushes to `main`
+- Manual runs
 
 ### CI Responsibilities
 
-- Analyze and format check (flutter analyze, dart format)
+- Download the content database pinned in `manabi_do/content.lock`
+- Analyze and format check (flutter analyze, dart format), then `flutter test`
 - Validate commit messages (conventional commits)
+- Check the Play release notes: when there are `feat`, `fix` or `perf` commits
+  since the last tag, `distribution/whatsnew/` must have changed too, or Play
+  would show the previous release's notes
 - Run **semantic-release in dry-run mode** (preview only)
 
 No versions, tags, or releases are created here.
@@ -157,8 +162,3 @@ UI would deploy.
 ## Key Principle
 
 **Releases define versions. CI deploys to internal track. Humans approve production.**
-
-Automation handles versioning, tagging, building, and every Play Store
-deployment. Promotion to production still requires a human decision, but that
-decision is one approval click in the workflow run — never a manual step in
-the Play Console.
