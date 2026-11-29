@@ -18,9 +18,16 @@ scripts/
   content/                         # get the content DB into the app
     fetch_content.sh               # download the release pinned in content.lock
     use_local_content.sh           # use manabi-content's working database instead, to test a change
-  design/                          # the design system reference
+  design/                          # the design system
     build_design_reference.sh      # widgetbook build + page generation
     gen_design_reference.dart      # reads the theme source, writes the page
+    widget_inventory.py            # groups widgets by purpose; flags overlaps, dead code, design system bypasses
+    theme_palettes.py              # builds the colour themes, checks contrast, writes the Dart theme file
+    store_screenshots.py           # frames raw emulator screenshots into Play Store images
+  android/                         # Android checks on the emulator (ADB = Windows adb.exe path) and assets
+    theme_tour.sh                  # screenshots Home in every colour theme, light and dark
+    widget_stale_repro.sh          # checks the home-screen widgets redraw after a reinstall
+    make_notification_icon.sh      # rebuilds the notification icon from the launcher icon
   setup/                           # one-time machine setup
     setup-android-signing.sh
     app.build.gradle.kts.template
@@ -32,10 +39,6 @@ scripts/
     .sonar_token                   # cached token (gitignored)
   README.md
 ```
-
-The pipeline that builds the database no longer lives here. It moved to
-[mirai-toto/manabi-content](https://github.com/mirai-toto/manabi-content), with
-the sources and the authored content. This app only consumes the result.
 
 ---
 
