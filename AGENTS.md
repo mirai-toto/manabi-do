@@ -47,7 +47,6 @@ All under `scripts/` (details in `scripts/README.md`):
 - `android/theme_tour.sh`: screenshots Home in every colour theme, light and dark, on the running emulator
 - `android/widget_stale_repro.sh`: checks the Android home-screen widgets redraw after a reinstall
 - `android/make_notification_icon.sh`: rebuilds the notification icon from the launcher icon
-- `screenshot/`: headless web screenshots of every tab (web builds have no database content, see below)
 - `sonar/sonar.sh`: runs a local SonarQube code quality scan
 - `setup/setup-android-signing.sh`: one-time release signing setup, maintainer only
 

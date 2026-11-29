@@ -21,13 +21,6 @@ scripts/
   design/                          # the design system reference
     build_design_reference.sh      # widgetbook build + page generation
     gen_design_reference.dart      # reads the theme source, writes the page
-  screenshot/                      # capture app screenshots headlessly
-    rebuild_and_screenshot.sh      # full pipeline: build + every screenshot
-    screenshot.js                  # single screenshot
-    screenshot_tab.js              # every bottom-nav tab
-    screenshot_grammar.js          # the full grammar flow
-    pw/                            # Playwright install (gitignored)
-    output/                        # screenshot output (gitignored)
   setup/                           # one-time machine setup
     setup-android-signing.sh
     app.build.gradle.kts.template
@@ -75,9 +68,6 @@ Three things `common/` fixes that the inline copies got wrong:
   canvas with no error.
 - `serve_dir` polls with `curl` until the server answers instead of sleeping for
   a second and hoping, and reports failure rather than returning success.
-
-Playwright bootstrap is deliberately **not** here: only
-`screenshot/rebuild_and_screenshot.sh` installs it. One caller is not shared.
 
 ---
 
@@ -145,37 +135,6 @@ CI always ships a real release.
 
 The asset is gitignored, which means `git clean -fdX` deletes it. Re-run the
 fetch. The schema is in `docs/architecture.md`.
-
----
-
-## Screenshots
-
-```bash
-bash scripts/screenshot/rebuild_and_screenshot.sh
-```
-
-Enables grammar, builds, serves, runs every screenshot script, then reverts the
-grammar flag. Installs Playwright on first run into `scripts/screenshot/pw/`.
-
-```bash
-export NODE_PATH=scripts/screenshot/pw/node_modules
-
-node scripts/screenshot/screenshot.js [port] [output_path]
-node scripts/screenshot/screenshot_tab.js [port] [outputDir]
-node scripts/screenshot/screenshot_grammar.js [port]
-```
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `SCREENSHOT_FONT` | `/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf` | Fallback font for the gstatic intercept. Override off WSL2. |
-| `CHROMIUM_PATH` | Playwright default | Path to the Chromium binary. |
-
-Known limitations:
-
-- Kana can render as tofu boxes in app screenshots — CanvasKit on software GL
-  cannot always rasterize the glyph outlines. CJK ideographs render fine. Note
-  this does *not* affect the design reference, where kana renders correctly.
-- No live database on web builds, so data-dependent UI shows fallback states.
 
 ---
 
