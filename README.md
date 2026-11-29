@@ -21,7 +21,6 @@ Offline Japanese learning app: kana, kanji, vocabulary, and grammar, with spaced
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | <img src=".github/assets/android.svg" width="16" alt=""> Android                | [Google Play](https://play.google.com/store/apps/details?id=com.github.mirai_toto.manabi_do) |
 | <img src=".github/assets/apple.svg" width="16" alt=""> iOS                      | _(coming soon: App Store)_                                                                   |
-| <img src=".github/assets/linux.svg" width="16" alt=""> Linux                    | _(coming soon)_                                                                              |
 
 ---
 
