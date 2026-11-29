@@ -69,6 +69,7 @@ The `android/` scripts read the `ADB` variable for the Windows `adb.exe` path (s
 
 - Commit messages are one line and must use one of these types, or commitlint rejects them: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. The rejection is buried under `flutter pub get` output, so check `git log --oneline -1` after committing.
 - `main` is protected: changes land through pull requests only.
+- Workflows pin every action to a full commit SHA, with its version as a comment (`uses: actions/checkout@<sha> # v4.4.0`), for security: a tag like `@v4` can be moved by whoever controls the action's repo, so a hijacked action would run in our jobs, secrets included (as with `tj-actions/changed-files` in 2025). A SHA cannot be moved. To update, resolve the new tag to its commit and replace both the SHA and the comment.
 - Git tags are the version source. `manabi_do/pubspec.yaml` stays at `0.0.0` on purpose; CI stamps the real version at build time. Don't rename `.github/workflows/build-android.yml`: its run number is the Android versionCode.
 
 ## Testing notes
