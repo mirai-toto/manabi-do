@@ -15,11 +15,28 @@ final kanjiSearchProvider =
           ),
     );
 
+/// One kanji study group: its number, as the content stores it, and its kanji.
+typedef KanjiGroup = ({int number, List<Kanji> kanji});
+
 class KanjiLevelData {
   final String level;
+
+  /// In study order: by group, then by code point.
   final List<Kanji> kanji;
   const KanjiLevelData({required this.level, required this.kanji});
   int get total => kanji.length;
+
+  /// The level's groups as the content cut them, any size, in order.
+  List<KanjiGroup> get groups {
+    final List<KanjiGroup> found = [];
+    for (final Kanji k in kanji) {
+      if (found.isEmpty || found.last.number != k.groupIndex) {
+        found.add((number: k.groupIndex, kanji: <Kanji>[]));
+      }
+      found.last.kanji.add(k);
+    }
+    return found;
+  }
 }
 
 final kanjiListProvider = StreamProvider.family<KanjiLevelData, String>((

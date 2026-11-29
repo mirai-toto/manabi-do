@@ -193,6 +193,7 @@ const _kanji = Kanji(
   onReading: 'マイ',
   kunReading: '',
   jlptLevel: 'N5',
+  groupIndex: 1,
 );
 
 VocabularyEntry _entry(int id, String word) => VocabularyEntry(

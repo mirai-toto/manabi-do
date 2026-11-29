@@ -14,11 +14,9 @@ Offline Japanese learning app (kana, kanji, vocabulary, grammar) with FSRS space
 
 ## Docs to read first
 
-- `docs/01_product_requirements.md`: scope and v1 status
-- `docs/02_architecture.md`: structure and data flow
-- `docs/09_functional_features.md`: what the app does, screen by screen
-- `docs/10_polish_backlog.md`: ranked improvement backlog
-- `docs/06_refactoring_goals.md`: ongoing refactors (e.g. the single `AppButton` engine)
+- `docs/architecture.md`: structure and data flow
+- `docs/features.md`: what the app does, screen by screen
+- The backlog is GitHub issues (`gh issue list`), labelled `next`, `later` and `grammar`; content faults are manabi-content's issues
 
 ## Commands
 
@@ -40,8 +38,8 @@ The pre-commit hook runs `flutter analyze` and `dart format --set-exit-if-change
 All under `scripts/` (details in `scripts/README.md`):
 
 - `content/fetch_content.sh`: downloads the content database pinned in `content.lock` into the app
-- `content/build_content.sh`: builds the content database from source instead, when working on the content pipeline
-- `run/`: launch the app for a human: Linux via Docker, Windows, web (local server), and widgetbook
+- `content/use_local_content.sh`: puts manabi-content's working database in the app to test a content change without a release (`--install` builds and installs on the emulator, `--restore` goes back to the pin)
+- `run/`: launch the app for a human: Linux, Windows, web (local server), and widgetbook
 - `design/build_design_reference.sh`: builds and serves the design reference (colour tokens with contrast grades, dimension and type scales, every widget live)
 - `design/widget_inventory.py`: groups widgets by purpose; flags overlaps, dead code and widgets bypassing the design system
 - `design/theme_palettes.py`: builds the colour themes, checks their contrast, writes the Dart theme file
@@ -49,7 +47,6 @@ All under `scripts/` (details in `scripts/README.md`):
 - `android/theme_tour.sh`: screenshots Home in every colour theme, light and dark, on the running emulator
 - `android/widget_stale_repro.sh`: checks the Android home-screen widgets redraw after a reinstall
 - `android/make_notification_icon.sh`: rebuilds the notification icon from the launcher icon
-- `screenshot/`: headless web screenshots of every tab (web builds have no database content, see below)
 - `sonar/sonar.sh`: runs a local SonarQube code quality scan
 - `setup/setup-android-signing.sh`: one-time release signing setup, maintainer only
 
@@ -60,6 +57,7 @@ The `android/` scripts read the `ADB` variable for the Windows `adb.exe` path (s
 - **Theming**: colours from `context.tokens`, spacing and radii from `AppDimens`, text from `AppTextStyles`. No `Color(0xFF…)` or spacing literals in widgets. Use `.withValues(alpha:)`, not `.withOpacity()`.
 - **AppDimens scope**: app-wide design decisions only (spacing scale, radii, border weights). A one-off inside a single widget stays local as a file-level `const _kFoo`.
 - **i18n**: every visible string comes from `context.l10n`. Add new strings to `app_en.arb` (and `app_fr.arb`, `app_de.arb`), then run `flutter gen-l10n`. Japanese glyphs used as icons and brand names are not UI strings.
+- **Layers**: screens compose and navigate, notifiers derive state (no `BuildContext`, no navigation), services hold domain logic and are reached through their own provider, `AppDatabase` does every query, widgets render.
 - **Widgets render, callers decide**: widgets don't read providers to decide whether to show themselves or how to behave; the screen or body reads settings and passes them as parameters. A widget without `ref` is a `StatelessWidget`.
 - **Widget files**: grouped by feature under `lib/presentation/widgets/`, one widget per file, re-exported from the `widgets.dart` barrel that screens import.
 - **Buttons**: `AppButton` is the only button engine; extend it instead of adding a new button widget.

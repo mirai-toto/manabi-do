@@ -12,21 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Manabi Do';
 
   @override
-  String get tagline => 'Learn Japanese · offline, at your pace';
-
-  @override
-  String get signInWithGoogle => 'Sign in with Google';
-
-  @override
-  String get signInWithApple => 'Sign in with Apple';
-
-  @override
-  String get continueAsGuest => 'Continue as guest →';
-
-  @override
-  String get or => 'or';
-
-  @override
   String get sectionGrammar => 'Grammar';
 
   @override
@@ -334,6 +319,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posAuxiliary => 'Auxiliary';
+
+  @override
+  String get posCopula => 'Copula';
+
+  @override
+  String get posAuxiliaryAdjective => 'Aux. adjective';
 
   @override
   String get posPreNounAdj => 'Pre-noun adj.';

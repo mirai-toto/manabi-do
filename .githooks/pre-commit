@@ -5,6 +5,13 @@ set -e
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT/manabi_do"
 
+# A test pin from scripts/content/use_local_content.sh must not be committed.
+if git diff --cached --name-only | grep -qx "manabi_do/content.lock" \
+   && git show :manabi_do/content.lock | grep -Eq '^tag[[:space:]]*=.*-local'; then
+  echo "✖ content.lock has a local test tag; run scripts/content/use_local_content.sh --restore" >&2
+  exit 1
+fi
+
 echo "▶ flutter analyze"
 flutter analyze
 

@@ -21,7 +21,11 @@ CREATE TABLE kanjis (
   -- `freq` its rank in a newspaper corpus. Both null for a kanji KANJIDIC2
   -- does not rank.
   grade INTEGER,
-  freq INTEGER
+  freq INTEGER,
+  -- The study group within its JLPT level, numbered from 1, any size. Stored
+  -- rather than cut from the code point order, so the content can move a
+  -- kanji into a given group without shifting every kanji after it.
+  group_index INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE kanas (

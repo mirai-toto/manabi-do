@@ -9,12 +9,17 @@ This project uses automated semantic versioning while respecting protected branc
 ### CI Triggers
 
 - Pull requests
-- Pushes to any branch
+- Pushes to `main`
+- Manual runs
 
 ### CI Responsibilities
 
-- Analyze and format check (flutter analyze, dart format)
+- Download the content database pinned in `manabi_do/content.lock`
+- Analyze and format check (flutter analyze, dart format), then `flutter test`
 - Validate commit messages (conventional commits)
+- Check the Play release notes: when there are `feat`, `fix` or `perf` commits
+  since the last tag, `distribution/whatsnew/` must have changed too, or Play
+  would show the previous release's notes
 - Run **semantic-release in dry-run mode** (preview only)
 
 No versions, tags, or releases are created here.
@@ -113,6 +118,28 @@ Pushes to `main` that modify the `docs/` directory.
 
 ---
 
+## Secrets
+
+GitHub shows a secret's name only, so what each one is for is written here.
+Repository secrets are readable by every workflow; environment secrets only by
+the jobs that run in that environment.
+
+| Secret | Where | Used by | For |
+| --- | --- | --- | --- |
+| `RELEASE_PAT` | repository | `semantic-release.yml`, `build-android.yml` (build) | Creates the app releases and uploads the Android build. Token `manabi-do-release-pat`. Not `GITHUB_TOKEN`: a release it publishes does not trigger `build-android.yml`. |
+| `CONTENT_PAT` | repository | `ci.yml`, `build-android.yml` (build) | Downloads the content database releases from mirai-toto/manabi-content. Token `manabi-content-read-only-pat`, Contents: Read on that repository only. |
+| `KEYSTORE_BASE64` | environment `internal` | `build-android.yml` (build) | The release signing keystore, base64. |
+| `KEYSTORE_PASSWORD` | environment `internal` | `build-android.yml` (build) | The keystore's password. |
+| `KEYSTORE_KEY_ALIAS` | environment `internal` | `build-android.yml` (build) | The signing key's name in the keystore. |
+| `KEYSTORE_KEY_PASSWORD` | environment `internal` | `build-android.yml` (build) | The signing key's password. |
+| `PLAY_SERVICE_ACCOUNT_JSON` | environments `internal` and `production` | `build-android.yml` (deploy-internal, promote-production) | The Google Play service account key that uploads to the internal track and promotes to production. Set in both environments. |
+
+The four keystore secrets come from `scripts/setup/setup-android-signing.sh`.
+The tokens are fine-grained personal access tokens; when one expires, make a
+new one with the same access and paste it into the same secret.
+
+---
+
 ## Full Flow
 
 1. A feature/fix branch is merged into `main` via pull request (the only way in)
@@ -135,8 +162,3 @@ UI would deploy.
 ## Key Principle
 
 **Releases define versions. CI deploys to internal track. Humans approve production.**
-
-Automation handles versioning, tagging, building, and every Play Store
-deployment. Promotion to production still requires a human decision, but that
-decision is one approval click in the workflow run — never a manual step in
-the Play Console.

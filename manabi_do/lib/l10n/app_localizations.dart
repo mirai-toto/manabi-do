@@ -106,36 +106,6 @@ abstract class AppLocalizations {
   /// **'Manabi Do'**
   String get appTitle;
 
-  /// No description provided for @tagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn Japanese · offline, at your pace'**
-  String get tagline;
-
-  /// No description provided for @signInWithGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with Google'**
-  String get signInWithGoogle;
-
-  /// No description provided for @signInWithApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with Apple'**
-  String get signInWithApple;
-
-  /// No description provided for @continueAsGuest.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue as guest →'**
-  String get continueAsGuest;
-
-  /// No description provided for @or.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get or;
-
   /// No description provided for @sectionGrammar.
   ///
   /// In en, this message translates to:
@@ -687,6 +657,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auxiliary'**
   String get posAuxiliary;
+
+  /// No description provided for @posCopula.
+  ///
+  /// In en, this message translates to:
+  /// **'Copula'**
+  String get posCopula;
+
+  /// No description provided for @posAuxiliaryAdjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Aux. adjective'**
+  String get posAuxiliaryAdjective;
 
   /// No description provided for @posPreNounAdj.
   ///

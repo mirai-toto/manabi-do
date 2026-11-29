@@ -98,8 +98,8 @@ class ReviewQueueService {
   /// Matching is on the prompt and answer the learner actually sees rather than
   /// on the id, because the ids are exactly what differ. Items of the same kind
   /// only: a kanji and a one-character word that share a character are a
-  /// different question about the same glyph, and that is deliberately kept —
-  /// see the note in `docs/03_database.md`.
+  /// different question about the same glyph (the kanji's meanings versus the
+  /// word's), so both are kept.
   List<PracticeItem> _dropRepeatedPrompts(List<PracticeItem> items) {
     final seen = <String>{};
     return items

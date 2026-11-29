@@ -9,7 +9,7 @@ Offline Japanese learning app: kana, kanji, vocabulary, and grammar, with spaced
 ### Features
 
 - **Kana & kanji**: hiragana and katakana tables, N5–N1 kanji with readings, example words, stroke order, and audio
-- **Vocabulary & grammar**: N5–N1 vocabulary with example sentences, beginner and N5 grammar lessons
+- **Vocabulary & grammar**: vocabulary in 5 frequency levels with example sentences, beginner and N5 grammar lessons
 - **Interface**: English 🇬🇧 · French 🇫🇷 · German 🇩🇪
 - **Fully offline**: no account, everything stays on the device ([privacy policy](https://mirai-toto.github.io/manabi-do/privacy/))
 
@@ -21,7 +21,7 @@ Offline Japanese learning app: kana, kanji, vocabulary, and grammar, with spaced
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | <img src=".github/assets/android.svg" width="16" alt=""> Android                | [Google Play](https://play.google.com/store/apps/details?id=com.github.mirai_toto.manabi_do) |
 | <img src=".github/assets/apple.svg" width="16" alt=""> iOS                      | _(coming soon: App Store)_                                                                   |
-| <img src=".github/assets/linux.svg" width="16" alt=""> Linux                    | _(coming soon)_                                                                              |
+| <img src=".github/assets/linux.svg" width="16" alt=""> Linux                    | _(coming soon: Flatpak)_                                                                     |
 
 ---
 
@@ -40,33 +40,25 @@ This enables:
 - **pre-commit**: `flutter analyze` + `dart format` check
 - **commit-msg**: conventional commit linting via `commitlint`
 
-### Design reference
+### Content
 
-Colour tokens with contrast grades, the dimension and type scales, and a live preview of every widget, generated from the source:
+Kanji, vocabulary and grammar come as a prebuilt database from [manabi-content](https://github.com/mirai-toto/manabi-content). Download the version pinned in `manabi_do/content.lock` before building:
 
 ```bash
-bash scripts/design/build_design_reference.sh            # ~1s, builds and serves
-bash scripts/design/build_design_reference.sh --rebuild  # after changing a widget
-bash scripts/design/build_design_reference.sh --help
+scripts/content/fetch_content.sh
 ```
 
-It prints the URL when it's ready. The widgetbook bundle is only rebuilt when
-you ask or when it's missing, so the everyday case is about a second.
+### Design reference
 
-It must be served over HTTP. Opening `design-reference/index.html` from disk shows directory listings instead of widgets, because `file://` will not serve a folder's `index.html` and Flutter cannot boot from it either.
-
-Output is gitignored — rebuild it rather than committing it. See `docs/02_architecture.md` for what it checks. To browse widgets interactively instead, run `flutter run -t lib/widgetbook.dart`.
+Colour tokens, dimension and type scales, and every widget live: `bash scripts/design/build_design_reference.sh` (details in `scripts/README.md`).
 
 ### Linux
 
-No local Flutter installation needed, everything runs inside Docker.
+Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install/linux) and its Linux desktop dependencies.
 
 ```bash
-# Build and run
-scripts/run/run-linux.sh
+scripts/run/run-linux.sh   # fetches the content, builds the release app and runs it
 ```
-
-The `Dockerfile` and `docker-compose.yml` at the repo root define the build environment.
 
 ### Windows
 
@@ -89,13 +81,9 @@ Output: `build\windows\x64\runner\Release\manabi_do.exe`
 
 ## Credits
 
-### Data sources
+### Content
 
-| Source                                      | Author                                              | Used for                    | License                                                         |
-| ------------------------------------------- | --------------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
-| [JMdict / KANJIDIC2](https://www.edrdg.org) | Electronic Dictionary Research and Development Group | Kanji readings, vocabulary  | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [KanjiVG](https://kanjivg.tagaini.net)      | Ulrich Apel                                         | Kanji stroke order diagrams | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [Tatoeba](https://tatoeba.org)              | Community corpus                                    | Example sentences           | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)       |
+The kanji, vocabulary, sentences and grammar come from [manabi-content](https://github.com/mirai-toto/manabi-content). Its `ATTRIBUTION.md` credits every source and its licence.
 
 ### Algorithm
 

@@ -7,5 +7,5 @@
 # schemaVersion in lib/data/database/app_database.dart. A schema change needs
 # a matching app release; a revision change is a drop-in.
 
-tag = v33.0
-sha256 = 4e0632584f29e155936ec781eeb68f65fbb451b082ceccc8d69448959cdb3578
+tag = v34.0
+sha256 = 093ffe4beff2e1be50d914be77bbbceba25f67662606a6d1f7fbdeebbc49aa1c

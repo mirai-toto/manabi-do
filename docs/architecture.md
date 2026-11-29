@@ -52,46 +52,27 @@ Pure rules that do not need the database (scheduling previews, queue budgets, re
 
 ## Entry Point
 
-`main.dart` → `ManabiDoApp` → `ShellScreen`. No landing screen or login flow. The app opens directly on the Home tab.
+`main.dart` → `ManabiDoApp`, which opens `OnboardingScreen` on first launch (and after a progress reset) and `ShellScreen` after that. No login.
 
 ---
 
 ## Navigation
 
-`ShellScreen` manages five tabs via `IndexedStack`, each with its own nested `Navigator`:
+`ShellScreen` holds the five tabs (Home, Characters, Vocabulary, Grammar, Settings) in an `IndexedStack`, each with its own nested `Navigator`. A bottom bar or a side rail switches them, depending on the width (`features.md`).
 
-1. Home
-2. Characters
-3. Vocabulary
-4. Grammar
-5. Settings
-
-Navigation component:
-
-- Mobile (< 600px): `AppNavBar` (bottom navigation bar)
-- Wide (≥ 600px): `AppNavRail` (left navigation rail)
-
-Both are hidden during active practice sessions. Hardware Escape key maps to back navigation on desktop/Linux.
-
-Drill-down state (selected level, selected group) is lifted into Riverpod providers so tab re-taps and Escape can reset it without `Navigator.pop`.
+Drill-down state (selected level, selected group) is lifted into Riverpod providers, so a tab re-tap or back can reset it step by step without `Navigator.pop` (`AGENTS.md`).
 
 ---
 
 ## Data Model
 
-A single SQLite file — `manabi_do_content.db` — is bundled as an asset and copied to a platform-specific directory on first run:
+One SQLite file, `manabi_do_content.db`, holds both the content and the learner's progress. It is bundled as an asset and copied on first run to:
 
-- **Linux debug** — repo root (located via `.git` detection), so the DB sits next to the source and is easy to inspect
-- **Linux release** — `~/.local/share/<app>/` (XDG application support directory)
-- **All other platforms** — `getApplicationDocumentsDirectory()`
+- **Linux debug**: the repo root (found via `.git`), so it is easy to inspect
+- **Linux release**: `~/.local/share/<app>/` (XDG application support directory)
+- **All other platforms**: `getApplicationDocumentsDirectory()`
 
-If the bundled DB version marker changes, the existing DB is replaced and SRS progress is migrated across automatically.
-
-`manabi_do_content.db` tables: `kanjis`, `kanji_translations`, `kanas`, `vocabulary_entries`, `vocabulary_senses`, `sense_labels`, `coverage_groups`, `sentences`, `sentence_translations`, `grammar_lessons`, `exercises`.
-
-User progress tables (written at runtime): `progress_entries`, `srs_cards`.
-
-See `docs/03_database.md` for full column-level schema.
+Tables and columns: `lib/data/database/schema.drift`. When the bundled release changes, its content tables replace the old ones and `user_data_preservation.dart` carries progress across.
 
 ---
 
@@ -112,55 +93,70 @@ manabi_do/assets/manabi_do_content.db  gitignored — fetched, never committed
 `manabi_do/content.lock` pins the tag and its checksum; changing that file is the
 whole upgrade. The schema number in the tag must equal `schemaVersion`, so a
 schema change needs a matching release; `test/content_asset_schema_test.dart`
-fails CI until the pinned release fits the schema (see `03_database.md`). `scripts/content/build_content.sh`
-builds from source instead, for work on the pipeline itself.
+fails CI until the pinned release fits the schema (see Schema below).
+`scripts/content/use_local_content.sh` puts manabi-content's working database in
+instead, to see a content change in the app before it is released.
+
+Kanji stroke-order SVGs (`kanjis.svg`) and grammar lessons (`grammar_lessons`, `grammar_exercises`) come the same way; they are authored in manabi-content.
+
+---
+
+## Schema
+
+The schema has a single source of truth: **`manabi_do/lib/data/database/schema.drift`**.
+
+Two very different consumers read that one file:
+
+- **drift** generates the Dart table classes and row types from it
+- **`pipeline/schema.py`** in [mirai-toto/manabi-content](https://github.com/mirai-toto/manabi-content) runs the same statements (from its copy, `schema/content.drift`) to build the shipped content DB
+
+Keep it to plain `CREATE TABLE`. Only two drift-isms are tolerated, and both are translated for the Python side: a trailing `) AS RowName` naming the generated row class, and `DATETIME` / `BOOLEAN`, which drift stores as `INTEGER`.
+
+The two consumers live in different repositories, and the dependency runs one way: this app pins a content release, so this app checks it. `test/content_asset_schema_test.dart` opens the pinned asset and a database drift builds from this file, and fails unless the schema number (asset, `content.lock` tag, `schemaVersion`), the tables and every column match. The content repo vendors a copy of this file and checks only itself against it; it never looks at this repo.
+
+### Changing it
+
+1. Edit `schema.drift`
+2. Bump `schemaVersion` in `app_database.dart`
+3. `dart run drift_dev schema dump lib/data/database/app_database.dart drift_schemas/`
+4. `dart run drift_dev schema steps drift_schemas/ lib/data/database/schema_versions.dart`
+5. Fill in the generated `fromNToN+1` case
+6. Leave the branch unmerged. In manabi-content, with this branch checked out beside it, run `tools/take_schema.sh` (copies this file and the version, migrates its database), sync, merge there and tag `v<schema>.0`
+7. Back here, pin that tag in `manabi_do/content.lock` (`scripts/content/fetch_content.sh --update-lock` after clearing `sha256`). `content_asset_schema_test.dart` now passes; merge
+
+`drift_schemas/` holds the frozen snapshot per version and feeds step 4, so it stays under version control.
+
+On a device, `stepByStep` migrates the existing database forward on open; the pinned release then replaces its content tables. The test above is what keeps the two from shipping out of step.
+
+### Schema versus content
+
+| change | mechanism |
+|---|---|
+| **schema** — a column, a table | a `stepByStep` case in `schema_versions.dart`. No asset rebuild. |
+| **content** — new lessons, new sentences | cut a content release, repin `manabi_do/content.lock`. `user_data_preservation.dart` carries progress across the swap. |
+
+Upgrades are generated rather than hand-written. Each step receives the schema **frozen at that version**, so editing `schema.drift` later cannot change what an old step means. That is what the previous `if (from < N)` chain could not do — it referenced current definitions, so old steps silently changed meaning and needed `try/catch` to survive.
+
+The steps since v22, the baseline, are in `app_database.dart`.
+
+---
+
+## Grammar Lessons
+
+The lesson and exercise format is written down in [manabi-content's `docs/grammar_lessons.md`](https://github.com/mirai-toto/manabi-content/blob/main/docs/grammar_lessons.md), beside the lesson files.
+
+- `lib/data/grammar/grammar_models.dart` parses a lesson's `blocks_json` into `GrammarBlock`s and its exercises into `GrammarExercise`s. An unknown block type becomes `UnknownGrammarBlock` and renders nothing, so older app versions survive a new one; an unknown exercise type throws.
+- `lib/presentation/widgets/grammar/grammar_block_renderer.dart` maps each block to its widget in `widgets/grammar/blocks/`, reusing the common widgets (`JapaneseText`, `CardContainer`, `SectionLabel`, `PillBadge`).
+
+A new block type: add it to the spec, then a `GrammarBlock` subclass and its `fromJson` case, a widget in `widgets/grammar/blocks/`, and its case in the renderer. Ship that app release before a lesson uses the type.
 
 ---
 
 ## Design Reference
 
-The design system is defined in code and inspected through two generated artefacts. Neither is committed: both are rebuilt on demand into `design-reference/` (gitignored).
+The design system is code: `lib/core/theme/` (tokens, dimensions, text styles), with one widgetbook use case per widget state in `lib/widgetbook/`. `scripts/design/build_design_reference.sh` turns them into a page with the colour tokens and their WCAG contrast grades, dimensions grouped by value (to flag collisions), usage counts (zero means dead) and a live preview of every widget, beside its class doc comment (`scripts/README.md`).
 
-```
-lib/core/theme/*.dart          ← the design system itself
-lib/widgetbook/*_use_cases.dart ← one use case per widget state
-        ↓  scripts/design/build_design_reference.sh
-design-reference/
-  index.html    ← tokens, contrast, dimensions, type, and live widget previews
-  widgetbook/   ← the widgetbook web build the previews embed
-```
-
-Run from the repo root. It builds, serves, and prints the URL:
-
-```bash
-bash scripts/design/build_design_reference.sh            # ~1 second
-bash scripts/design/build_design_reference.sh --rebuild  # after changing a widget, ~90 seconds
-bash scripts/design/build_design_reference.sh --help
-```
-
-The widgetbook bundle is the slow half and rarely changes, so it is only rebuilt on `--rebuild` or when missing; regenerating the page itself takes under a second. If `widgetbook.directories.g.dart` is newer than the staged bundle the script says so rather than showing you stale previews.
-
-It has to go over HTTP. Opened from disk, `file://` renders each preview iframe as a directory listing rather than serving the folder's `index.html`, and Flutter will not boot from `file://` regardless.
-
-The release bundle is ~90 MB on disk: 22 MB of content DB that the widgetbook never queries, 20 MB of bundled fonts, and 37 MB of CanvasKit variants of which a browser fetches exactly one. Transfer size per visitor is closer to 15 MB. If that ever matters for a deploy, the content DB is the obvious thing to drop first.
-
-**`scripts/design/gen_design_reference.dart`** parses `app_tokens.dart`, `app_dimens.dart`, `app_text_styles.dart`, `jlpt_level.dart`, `srs_level.dart` and `widgetbook.directories.g.dart`, so the page cannot drift from the code. It fails loudly rather than emitting an empty page. Beyond listing the tokens it computes three things the source does not state:
-
-- **Contrast ratios** for every foreground/background pair the app actually uses, graded against WCAG AA, in both themes.
-- **Dimensions grouped by value**, so two names holding the same number are flagged as a likely collision.
-- **Usage counts** for every colour, dimension and text style, cross-referenced against `lib/`. Zero means dead.
-
-Widget previews are `<iframe>`s into the widgetbook in preview mode (`widgetbook/#/?path=<folder>/<component>/<use-case>&preview`), so a tile shows the real widget rather than a copy of it. They boot lazily on scroll because each one starts a Flutter engine.
-
-If you only want to browse widgets interactively, skip the reference and run the widgetbook directly:
-
-```bash
-flutter run -t lib/widgetbook.dart
-```
-
-Adding a widget means adding a `@widgetbook.UseCase` in `lib/widgetbook/<area>_use_cases.dart` and re-running `dart run build_runner build` to regenerate `widgetbook.directories.g.dart`.
-
-What a widget is *for* is the doc comment on its class. The reference reads those and prints them beside the live preview, and reports any previewed widget that has none — so the description lives next to the code and cannot drift from it. There is no separate catalogue.
+Adding a widget means adding a `@widgetbook.UseCase` in `lib/widgetbook/<area>_use_cases.dart` and running `dart run build_runner build`. What a widget is *for* is the doc comment on its class; there is no separate catalogue.
 
 ---
 
@@ -207,26 +203,8 @@ Anything that changes while a card is on screen — position in the queue, the a
 
 ---
 
-## Kanji SVG Assets
-
-Stroke order SVGs are stored in the `kanjis.svg` column of `manabi_do_content.db`. They are loaded at runtime by `KanjiStrokesProvider` via a DB query and rendered as animated paths. The source SVG files live in the content repo under `content/characters/kanji_svg/` and are embedded into the DB there.
-
----
-
-## Grammar Content
-
-Grammar lessons are authored as JSON files in the content repo under `content/grammar/`, using a recursive chapter/lesson structure. Its pipeline walks the tree and writes every lesson into the `grammar_lessons` table, so authoring a lesson happens there, not here. The block format is defined in `docs/04_grammar_lesson_widgets.md`.
-
----
-
 ## Localization
 
 Supported locales: `en`, `fr`, `de`. Locale is user-selectable in Settings and persisted via `SharedPreferences`.
 
 ARB files under `lib/l10n/`. Code-generated accessors via `AppLocalizations`. Content translations (kanji meanings, vocabulary meanings, sentence translations) are stored in the database and looked up per locale at query time, with English as the fallback.
-
----
-
-## External Data Sources
-
-See `docs/03_database.md` for data sources, coverage, and known gaps.

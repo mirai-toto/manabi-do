@@ -21,6 +21,8 @@ String posLabel(String pos, BuildContext context) {
     'counter' => l.posCounter,
     'auxiliary verb' => l.posAuxiliaryVerb,
     'auxiliary' => l.posAuxiliary,
+    'auxiliary adjective' => l.posAuxiliaryAdjective,
+    'cop' => l.posCopula,
     'adj-pn' => l.posPreNounAdj,
     'adj-ix' => l.posAdjIxClass,
     'adj-f' => l.posPrenominalAdj,
