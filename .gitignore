@@ -44,9 +44,6 @@ Desktop.ini
 *.iws
 *.ipr
 
-# Docker
-docker-compose.override.yml
-
 # SonarQube — generated/downloaded, not committed
 scripts/sonar/plugins/
 scripts/sonar/.sonar_token

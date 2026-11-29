@@ -39,7 +39,7 @@ All under `scripts/` (details in `scripts/README.md`):
 
 - `content/fetch_content.sh`: downloads the content database pinned in `content.lock` into the app
 - `content/use_local_content.sh`: puts manabi-content's working database in the app to test a content change without a release (`--install` builds and installs on the emulator, `--restore` goes back to the pin)
-- `run/`: launch the app for a human: Linux via Docker, Windows, web (local server), and widgetbook
+- `run/`: launch the app for a human: Linux, Windows, web (local server), and widgetbook
 - `design/build_design_reference.sh`: builds and serves the design reference (colour tokens with contrast grades, dimension and type scales, every widget live)
 - `design/widget_inventory.py`: groups widgets by purpose; flags overlaps, dead code and widgets bypassing the design system
 - `design/theme_palettes.py`: builds the colour themes, checks their contrast, writes the Dart theme file

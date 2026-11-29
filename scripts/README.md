@@ -10,8 +10,8 @@ scripts/
     flutter_web.sh                 # flutter_web_build <target> [mode]
     serve.sh                       # serve_dir <dir> [port] [bind]
   run/                             # launch the app for a human
-    run-linux.sh                   # Build (Docker) + launch on Linux
-    run-windows.ps1                # Build (Docker) + launch on Windows
+    run-linux.sh                   # Fetch content, build + launch on Linux
+    run-windows.ps1                # Build + launch on Windows
     run-web.sh                     # Flutter web build + local HTTP server
     run-widgetbook-linux.sh        # Launch widgetbook on Linux
     run-widgetbook-windows.ps1     # Launch widgetbook on Windows
@@ -141,7 +141,7 @@ fetch. The schema is in `docs/architecture.md`.
 ## Build & run
 
 ```bash
-bash scripts/run/run-linux.sh              # Docker build + launch
+bash scripts/run/run-linux.sh              # build + launch
 bash scripts/run/run-widgetbook-linux.sh   # widgetbook
 bash scripts/run/run-web.sh [port]         # web build + serve, defaults to 8767
 ```
