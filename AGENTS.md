@@ -16,8 +16,8 @@ Offline Japanese learning app (kana, kanji, vocabulary, grammar) with FSRS space
 
 - `docs/architecture.md`: structure and data flow
 - `docs/features.md`: what the app does, screen by screen
-- The backlog is GitHub issues (`gh issue list`), labelled `next`, `later` and `grammar`; content faults are manabi-content's issues
-- Every issue, in this repo or manabi-content, goes on the [Manabi board](https://github.com/users/mirai-toto/projects/2): after creating one, run `gh project item-add 2 --owner mirai-toto --url <issue url>` and set its Status (`next` label → Next, anything else → Backlog)
+- The backlog is GitHub issues (`gh issue list`); content faults are manabi-content's issues. Labels say what an issue is: one type (`bug`, `feature`, `chore` for cleanup invisible to users), plus an optional area (`grammar` here, `office` in manabi-content)
+- Every issue, in this repo or manabi-content, goes on the [Manabi board](https://github.com/users/mirai-toto/projects/2): after creating one, run `gh project item-add 2 --owner mirai-toto --url <issue url>` and set its Status, which says when: Next, Backlog or Later. A bug that is simple to fix goes to Next
 
 ## Commands
 
