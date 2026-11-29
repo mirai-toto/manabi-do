@@ -34,7 +34,7 @@ services:
       start_period: 120s
 
   flutter-reports:
-    build: ../../
+    build: .
     volumes:
       - ../../manabi_do:/app
       - pub-cache:/root/.pub-cache

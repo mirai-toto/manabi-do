@@ -34,6 +34,7 @@ scripts/
   sonar/                           # code quality scan
     sonar.sh
     docker-compose.yml
+    Dockerfile                     # the Flutter image the scan runs analyze and tests in
     sonar-project.properties
     plugins/                       # plugin jars (gitignored)
     .sonar_token                   # cached token (gitignored)
