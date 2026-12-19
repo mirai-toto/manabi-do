@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manabi_do/data/database/app_database.dart';
 import 'package:manabi_do/presentation/services/search_service.dart';
+import 'package:manabi_do/presentation/services/session_item_builders.dart';
 
 /// Searching ran against the English columns only, so a French reader typing
 /// "feu" found nothing while "fire" worked. These run against the shipped
@@ -58,5 +60,46 @@ void main() {
     // English text would have had nothing to go on for either.
     final results = await search.kanji('feu', locale: 'fr');
     expect(results.first.character, '火');
+  });
+
+  test('both homographs are searchable but not rival quiz answers', () async {
+    await db.customStatement('''
+      INSERT INTO vocabulary_entries
+        (jmdict_id, word, reading, meaning, part_of_speech,
+         vocabulary_level, group_index)
+      VALUES
+        ('99999801', 'テストコート', 'テストコート', 'coat', 'noun', 5, 1),
+        ('99999802', 'テストコート', 'テストコート', 'court', 'noun', 5, 1),
+        ('99999803', 'テストコース', 'テストコース', 'course', 'noun', 5, 1)
+      ''');
+
+    final List<VocabularyEntry> results = await search.vocabulary(
+      'テストコート',
+      locale: 'en',
+    );
+    expect(
+      results.map((entry) => entry.meaning),
+      unorderedEquals(['coat', 'court']),
+    );
+
+    final VocabularyEntry coat = results.singleWhere(
+      (entry) => entry.meaning == 'coat',
+    );
+    final List<VocabularyEntry> pool = await db.searchVocabularyCandidates(
+      'テストコー',
+      'en',
+    );
+    final options = buildVocabularyMcqOptions(
+      target: coat,
+      pool: pool,
+      n: 3,
+      meaningOf: (entry) => entry.meaning,
+      rng: Random(0),
+    );
+    expect(
+      options.options.map((option) => option.text),
+      unorderedEquals(['coat', 'course']),
+    );
+    expect(options.entries[options.correctIndex].id, coat.id);
   });
 }
