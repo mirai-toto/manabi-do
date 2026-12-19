@@ -107,7 +107,14 @@ buildVocabularyMcqOptions({
 }) {
   final seen = <String>{meaningOf(target)};
   final distractors = _pickDistractors(
-    pool: pool.where((v) => v.id != target.id).toList(),
+    // A word-only prompt cannot distinguish a homograph from the target.
+    pool: pool
+        .where(
+          (v) =>
+              v.id != target.id &&
+              (v.word != target.word || v.reading != target.reading),
+        )
+        .toList(),
     key: meaningOf,
     seen: seen,
     count: n - 1,

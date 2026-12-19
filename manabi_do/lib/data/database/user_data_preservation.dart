@@ -100,42 +100,39 @@ const String vocabularyItemType = 'vocabulary';
 /// either, so the pair cannot collide with a different pair.
 String vocabularyKey(String word, String reading) => '$word\u0000$reading';
 
-/// Reads every identity a vocabulary row answers to, newest key first.
-///
-/// `vocabulary_entries.id` is an autoincrement rowid assigned in insertion
-/// order, so it moves whenever the word list changes. A user's review history
-/// keys on it, so the two databases have to be matched through something
-/// stabler.
-///
-/// Two keys serve. `jmdict_id` is JMdict's own entry id and survives anything
-/// the pipeline does to a word, including rewriting its spelling. It exists
-/// only from schema 29, so `(word, reading)` remains as the fallback — it is
-/// what matched before, and it is the only key a database built earlier can
-/// offer. A row answers to both, and the remap takes the first that resolves,
-/// so an upgrade from before 29 still matches on the pair while every upgrade
-/// after it matches on the id.
-List<String> vocabularyIdentities(
+typedef VocabularyIdentity = ({
+  String? jmdictId,
+  String spelling,
+  String meaning,
+});
+
+/// JMdict IDs survive releases. Databases before schema 29 instead need the
+/// spelling and reading, plus the meaning if those identify several entries.
+VocabularyIdentity vocabularyIdentity(
   String? jmdictId,
   String word,
-  String reading,
-) => [
-  if (jmdictId != null && jmdictId.isNotEmpty) 'jmdict\u0000$jmdictId',
-  vocabularyKey(word, reading),
-];
+  String reading, [
+  String meaning = '',
+]) => (
+  jmdictId: jmdictId == '' ? null : jmdictId,
+  spelling: vocabularyKey(word, reading),
+  meaning: meaning.trim(),
+);
 
-Map<int, List<String>> readVocabularyIdentity(raw.Database db) {
-  final Map<int, List<String>> identity = {};
+Map<int, VocabularyIdentity> readVocabularyIdentity(raw.Database db) {
+  final Map<int, VocabularyIdentity> identity = {};
   final bool hasJmdictId = _hasColumn(db, 'vocabulary_entries', 'jmdict_id');
   final String columns = hasJmdictId
-      ? 'id, jmdict_id, word, reading'
-      : 'id, word, reading';
+      ? 'id, jmdict_id, word, reading, meaning'
+      : 'id, word, reading, meaning';
   try {
     final rows = db.select('SELECT $columns FROM vocabulary_entries');
     for (final row in rows) {
-      identity[row['id'] as int] = vocabularyIdentities(
+      identity[row['id'] as int] = vocabularyIdentity(
         hasJmdictId ? row['jmdict_id'] as String? : null,
         row['word'] as String,
         row['reading'] as String,
+        row['meaning'] as String,
       );
     }
   } catch (e) {
@@ -189,24 +186,39 @@ class VocabularyRemapException implements Exception {
 }
 
 /// Rewrites vocabulary `item_id`s from the old database's numbering to the
-/// new one's, matching on each word's identity keys in order: the JMdict id
-/// first (since schema 29), then `(word, reading)`.
+/// new one's. Only rows with no JMdict ID fall back to spelling and reading.
 ///
 /// A row whose word is no longer taught is dropped, which is correct — there
 /// is nothing left to review. Rows for other item types pass through
 /// untouched.
 VocabularyRemap remapVocabularyIds(
   Map<String, List<List<Object?>>> saved,
-  Map<int, List<String>> oldIdentity,
-  Map<int, List<String>> newIdentity,
+  Map<int, VocabularyIdentity> oldIdentity,
+  Map<int, VocabularyIdentity> newIdentity,
 ) {
-  // Every key the new database answers to, so an old row can be found by
-  // whichever of its own keys that database happens to share.
-  final Map<String, int> newIdByKey = {};
+  final Map<String, int> newIdByJmdict = {};
+  final Map<String, List<int>> newIdsBySpelling = {};
   for (final entry in newIdentity.entries) {
-    for (final key in entry.value) {
-      newIdByKey.putIfAbsent(key, () => entry.key);
+    final String? jmdictId = entry.value.jmdictId;
+    if (jmdictId != null) {
+      newIdByJmdict[jmdictId] = entry.key;
     }
+    newIdsBySpelling.putIfAbsent(entry.value.spelling, () => []).add(entry.key);
+  }
+
+  int? resolve(VocabularyIdentity? identity) {
+    if (identity == null) return null;
+    final String? jmdictId = identity.jmdictId;
+    if (jmdictId != null) return newIdByJmdict[jmdictId];
+
+    final List<int> candidates =
+        newIdsBySpelling[identity.spelling] ?? const [];
+    if (candidates.length == 1) return candidates.single;
+    if (identity.meaning.isEmpty) return null;
+    final List<int> sameMeaning = candidates
+        .where((id) => newIdentity[id]!.meaning == identity.meaning)
+        .toList();
+    return sameMeaning.length == 1 ? sameMeaning.single : null;
   }
 
   final Map<String, List<List<Object?>>> out = {};
@@ -230,14 +242,7 @@ VocabularyRemap remapVocabularyIds(
         kept.add(row);
         continue;
       }
-      // First key that resolves wins, so the JMdict id is tried before the
-      // spelling it may since have changed.
-      final keys = oldIdentity[row[idAt] as int] ?? const <String>[];
-      int? newId;
-      for (final key in keys) {
-        newId = newIdByKey[key];
-        if (newId != null) break;
-      }
+      final int? newId = resolve(oldIdentity[row[idAt] as int]);
       if (newId == null) {
         dropped++;
         continue;
