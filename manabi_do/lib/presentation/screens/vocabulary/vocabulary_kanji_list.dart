@@ -43,22 +43,21 @@ class VocabularyKanjiList extends ConsumerWidget {
 class KanjiListSection extends StatelessWidget {
   final String title;
   final List<Kanji> kanji;
-  final List<String>? characters;
+  final List<String> characters;
 
   const KanjiListSection({
     super.key,
     required this.title,
     required this.kanji,
-    this.characters,
+    required this.characters,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (characters.isEmpty) return const SizedBox.shrink();
     final Map<String, Kanji> byCharacter = {
       for (final Kanji entry in kanji) entry.character: entry,
     };
-    final Iterable<String> shown = characters ?? byCharacter.keys;
-    if (shown.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +71,7 @@ class KanjiListSection extends StatelessWidget {
           ),
           child: Column(
             children: [
-              for (final (index, character) in shown.indexed) ...[
+              for (final (index, character) in characters.indexed) ...[
                 if (index > 0)
                   Divider(
                     height: 1,

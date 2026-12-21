@@ -15,12 +15,8 @@ import '../../widgets/widgets.dart';
 import '../detail_navigation.dart';
 import 'vocabulary_kanji_list.dart';
 
-/// One example sentence, on a screen of its own: read aloud, copied without a
-/// dialog, and with every taught word and kanji in it reachable.
-///
-/// A word's sentence list only links the word's own kanji, so a learner could
-/// spot an unknown kanji elsewhere in the sentence and have no way to look it
-/// up.
+/// One example sentence, with links to taught words and kanji and a label for
+/// kanji outside the curriculum.
 class SentenceDetailScreen extends ConsumerWidget {
   final Sentence sentence;
   final String? translation;
@@ -52,9 +48,10 @@ class SentenceDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final l = context.l10n;
-    final List<Kanji> kanji =
-        ref.watch(kanjiInTextProvider(sentence.japanese)).asData?.value ??
-        const <Kanji>[];
+    final List<Kanji>? kanji = ref
+        .watch(kanjiInTextProvider(sentence.japanese))
+        .asData
+        ?.value;
     final String? translation = this.translation;
     final int? tatoebaId = sentence.tatoebaId;
     final List<SentenceWordItem> words = tatoebaId == null
@@ -148,7 +145,12 @@ class SentenceDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppDimens.spaceLg),
               ],
-              KanjiListSection(title: l.kanjiInSentence, kanji: kanji),
+              if (kanji != null)
+                KanjiListSection(
+                  title: l.kanjiInSentence,
+                  kanji: kanji,
+                  characters: kanjiCharactersIn(sentence.japanese),
+                ),
             ],
           ),
         ),
