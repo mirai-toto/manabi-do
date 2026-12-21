@@ -134,13 +134,14 @@ class _GrammarErrorDetectionBodyState extends State<GrammarErrorDetectionBody> {
             const SizedBox(height: AppDimens.spaceLg),
             FeedbackPanel(text: widget.explanation, isCorrect: _tappedCorrect),
             const SizedBox(height: AppDimens.spaceMd),
-            FilledButton(
+            AppButton(
+              label: l.next,
               onPressed: () => widget.onAnswer(
                 _tappedCorrect ? Rating.good : Rating.again,
                 given: _tapped == null ? null : _options[_tapped!],
               ),
-              style: FilledButton.styleFrom(backgroundColor: widget.color),
-              child: Text(l.next),
+              backgroundColor: widget.color,
+              foregroundColor: onAccentFor(widget.color),
             ),
           ],
         ],

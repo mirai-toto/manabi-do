@@ -77,35 +77,25 @@ class _KanjiBody extends ConsumerWidget {
           else if (strokes.isNotEmpty)
             StrokeOrderSection(strokes: strokes),
           const SizedBox(height: AppDimens.spaceSm),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => KanjiDrawingPracticeScreen(kanjiId: kanji.id),
-                ),
-              ),
-              icon: Icon(Icons.draw_rounded, size: 18, color: color),
-              label: Text(
-                l.drawingPractice,
-                style: AppTextStyles.body.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(
-                  color: color,
-                  width: AppDimens.borderWidthContainer,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppDimens.spaceMd,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                ),
+          AppButton(
+            label: l.drawingPractice,
+            variant: AppButtonVariant.outlined,
+            fullWidth: true,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => KanjiDrawingPracticeScreen(kanjiId: kanji.id),
               ),
             ),
+            icon: const Icon(Icons.draw_rounded, size: 18),
+            foregroundColor: color,
+            side: BorderSide(
+              color: color,
+              width: AppDimens.borderWidthContainer,
+            ),
+            padding: const EdgeInsets.symmetric(vertical: AppDimens.spaceMd),
+            radius: AppDimens.radiusMd,
+            textStyle: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+            visualDensity: VisualDensity.standard,
           ),
           const SizedBox(height: AppDimens.spaceLg),
           KanjiExampleWords(kanji: kanji),
