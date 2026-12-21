@@ -114,44 +114,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ),
                         const SizedBox(height: AppDimens.spaceSm),
                       ],
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: canContinue ? _next : null,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: t.primary,
-                            foregroundColor: t.onPrimary,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppDimens.spaceMd,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppDimens.radiusMd,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            _page == _pageCount - 1
-                                ? l.onboardingStart
-                                : l.onboardingContinue,
-                            style: AppTextStyles.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                      AppButton(
+                        label: _page == _pageCount - 1
+                            ? l.onboardingStart
+                            : l.onboardingContinue,
+                        onPressed: canContinue ? _next : null,
+                        fullWidth: true,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppDimens.spaceMd,
                         ),
+                        radius: AppDimens.radiusMd,
+                        textStyle: AppTextStyles.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        visualDensity: VisualDensity.standard,
                       ),
                       // Only on the last screen: by then every default has
                       // been seen, so skipping is a choice rather than a way
                       // past something unexplained.
                       if (_page == _pageCount - 1)
-                        TextButton(
+                        AppButton(
+                          label: l.onboardingSkip,
+                          variant: AppButtonVariant.text,
+                          size: AppButtonSize.small,
                           onPressed: _finish,
-                          child: Text(
-                            l.onboardingSkip,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: t.onSurfaceVariant,
-                            ),
-                          ),
+                          foregroundColor: t.onSurfaceVariant,
+                          textStyle: AppTextStyles.bodySmall,
                         ),
                     ],
                   ),

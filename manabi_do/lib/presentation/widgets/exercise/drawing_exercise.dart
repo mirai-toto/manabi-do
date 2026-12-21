@@ -14,6 +14,7 @@ import 'view_detail_button.dart';
 import '../characters/kanji_drawing_canvas.dart';
 import '../characters/kanji_readings_card.dart';
 import '../characters/stroke_animators.dart';
+import '../common/action/app_button.dart';
 import 'flashcard.dart';
 
 /// Kanji stroke-order exercise. Manages canvas strokes, DTW comparison, and SRS
@@ -154,35 +155,37 @@ class _DrawingExerciseState extends State<DrawingExercise>
   Widget _buildActiveControls(BuildContext context, DrawingSettings s) {
     final l = context.l10n;
     final t = context.tokens;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppDimens.spaceSm,
       children: [
-        TextButton.icon(
+        AppButton(
+          variant: AppButtonVariant.text,
+          size: AppButtonSize.small,
           onPressed: _strokes.isEmpty
               ? null
               : () => _canvasKey.currentState?.undo(),
           icon: const Icon(Icons.undo_rounded, size: 16),
-          label: Text(l.drawingUndo),
+          label: l.drawingUndo,
         ),
-        const SizedBox(width: AppDimens.spaceSm),
-        TextButton.icon(
+        AppButton(
+          variant: AppButtonVariant.text,
+          size: AppButtonSize.small,
           onPressed: _strokes.isEmpty
               ? null
               : () => _canvasKey.currentState?.clear(),
           icon: const Icon(Icons.delete_outline_rounded, size: 16),
-          label: Text(l.drawingClear),
+          label: l.drawingClear,
         ),
-        if (!s.ghostKanji) ...[
-          const SizedBox(width: AppDimens.spaceSm),
-          TextButton.icon(
+        if (!s.ghostKanji)
+          AppButton(
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.small,
             onPressed: _onHint,
             icon: const Icon(Icons.help_outline_rounded, size: 16),
-            label: Text(l.drawingHint),
-            style: _hintsUsed
-                ? TextButton.styleFrom(foregroundColor: t.hintStroke)
-                : null,
+            label: l.drawingHint,
+            foregroundColor: _hintsUsed ? t.hintStroke : null,
           ),
-        ],
       ],
     );
   }
@@ -241,13 +244,12 @@ class _DrawingExerciseState extends State<DrawingExercise>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TextButton.icon(
+              AppButton(
+                variant: AppButtonVariant.text,
                 onPressed: _reset,
                 icon: const Icon(Icons.replay_rounded, size: 16),
-                label: Text(l.retry),
-                style: TextButton.styleFrom(
-                  foregroundColor: t.onSurfaceVariant,
-                ),
+                label: l.retry,
+                foregroundColor: t.onSurfaceVariant,
               ),
               if (widget.onDetailTap != null) ...[
                 const SizedBox(width: AppDimens.spaceSm),
@@ -266,25 +268,13 @@ class _DrawingExerciseState extends State<DrawingExercise>
 
   Widget _buildWritingModeActions(BuildContext context) {
     final l = context.l10n;
-    final retryStyle = OutlinedButton.styleFrom(
-      padding: const EdgeInsets.symmetric(vertical: AppDimens.spaceMd),
-      side: BorderSide(
-        color: widget.color,
-        width: AppDimens.borderWidthContainer,
-      ),
-      foregroundColor: widget.color,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-      ),
+    const EdgeInsets padding = EdgeInsets.symmetric(
+      vertical: AppDimens.spaceMd,
+    );
+    final TextStyle textStyle = AppTextStyles.body.copyWith(
+      fontWeight: FontWeight.w600,
     );
     final Color onAccent = onAccentFor(widget.color);
-    final nextStyle = FilledButton.styleFrom(
-      backgroundColor: widget.color,
-      padding: const EdgeInsets.symmetric(vertical: AppDimens.spaceMd),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-      ),
-    );
 
     // Offered on both shapes below: after a wrong attempt the readings and
     // stroke order are exactly what you want, and free practice had no way to
@@ -300,32 +290,35 @@ class _DrawingExerciseState extends State<DrawingExercise>
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: AppButton(
+                  label: l.retry,
                   onPressed: _reset,
-                  style: retryStyle,
-                  child: Text(
-                    l.retry,
-                    style: AppTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  variant: AppButtonVariant.outlined,
+                  foregroundColor: widget.color,
+                  side: BorderSide(
+                    color: widget.color,
+                    width: AppDimens.borderWidthContainer,
                   ),
+                  padding: padding,
+                  radius: AppDimens.radiusMd,
+                  textStyle: textStyle,
+                  visualDensity: VisualDensity.standard,
                 ),
               ),
               const SizedBox(width: AppDimens.spaceSm),
               Expanded(
-                child: FilledButton(
+                child: AppButton(
+                  label: l.next,
                   onPressed: () => widget.onNext!(
                     hintsUsed: _hintsUsed,
                     mistakes: _wrongStrokes.length,
                   ),
-                  style: nextStyle,
-                  child: Text(
-                    l.next,
-                    style: AppTextStyles.body.copyWith(
-                      color: onAccent,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  backgroundColor: widget.color,
+                  foregroundColor: onAccent,
+                  padding: padding,
+                  radius: AppDimens.radiusMd,
+                  textStyle: textStyle,
+                  visualDensity: VisualDensity.standard,
                 ),
               ),
             ],
@@ -338,16 +331,18 @@ class _DrawingExerciseState extends State<DrawingExercise>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FilledButton(
+        AppButton(
+          label: l.retry,
           onPressed: _reset,
-          style: nextStyle,
-          child: Text(
-            l.retry,
-            style: AppTextStyles.body.copyWith(
-              color: onAccent,
-              fontWeight: FontWeight.w600,
-            ),
+          backgroundColor: widget.color,
+          foregroundColor: onAccent,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.spaceMd,
+            vertical: AppDimens.spaceMd,
           ),
+          radius: AppDimens.radiusMd,
+          textStyle: textStyle,
+          visualDensity: VisualDensity.standard,
         ),
         ?detailLink,
       ],

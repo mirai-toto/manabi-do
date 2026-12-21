@@ -136,6 +136,9 @@ class AppButton extends StatelessWidget {
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: bgColor,
+        disabledBackgroundColor: variant == AppButtonVariant.text
+            ? Colors.transparent
+            : null,
         foregroundColor: fgColor,
         overlayColor:
             (variant == AppButtonVariant.outlined ||
