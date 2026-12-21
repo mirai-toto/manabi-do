@@ -78,6 +78,41 @@ The `android/` scripts read the `ADB` variable for the Windows `adb.exe` path (s
 - Web builds show no database content (drift can't seed the bundled DB on web), so DB-backed screens can't be checked on web.
 - Android back bugs (predictive back) may not reproduce with Escape on Linux; check them on an Android emulator.
 
+### Android emulator on native Linux
+
+Use the Linux SDK's own `emulator` and `adb`. `ANDROID_HOME` must point to the
+installed SDK, and `JAVA_HOME` must point to an existing JDK with `bin/javac`
+(a stale path to a JRE stops Gradle before it builds). If a package is missing,
+install the platform and NDK versions requested by Flutter using Android Studio
+or the SDK command-line tools.
+
+Run the emulator in its own terminal so its window stays visible:
+
+```bash
+"$ANDROID_HOME/emulator/emulator" -list-avds
+"$ANDROID_HOME/emulator/emulator" -avd Medium_Phone_API_37.0
+```
+
+In another terminal, from the repository root, use the device ID shown by
+`adb devices -l` (usually `emulator-5554`):
+
+```bash
+ADB="$ANDROID_HOME/platform-tools/adb"
+"$ADB" devices -l
+DEVICE=emulator-5554
+timeout 120 "$ADB" -s "$DEVICE" wait-for-device shell \
+  'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+
+cd manabi_do
+flutter build apk --debug --target-platform android-x64
+timeout 120 "$ADB" -s "$DEVICE" install -r build/app/outputs/flutter-apk/app-debug.apk
+timeout 20 "$ADB" -s "$DEVICE" shell am start -n \
+  com.github.mirai_toto.manabi_do/.MainActivity
+```
+
+The target above matches an x86-64 AVD. `install -r` keeps the emulator's
+existing app data. Verify the feature in the emulator after launch.
+
 ### Android Studio emulator from WSL
 
 The emulator runs on the Windows host. WSL's own `adb` doesn't see it, so use the Windows `adb.exe` from the Android SDK, and install from a Windows path.
