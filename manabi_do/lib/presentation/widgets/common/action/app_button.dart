@@ -53,6 +53,9 @@ class AppButton extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final TextStyle? textStyle;
 
+  /// Set to zero when the caller already animates the style values.
+  final Duration? animationDuration;
+
   /// Material shrinks a button's padding by the platform's density adjustment,
   /// so the same [padding] yields a shorter button on desktop than on mobile.
   /// Pass [VisualDensity.standard] when the height has to match everywhere.
@@ -75,6 +78,7 @@ class AppButton extends StatelessWidget {
     this.radius,
     this.padding,
     this.textStyle,
+    this.animationDuration,
     this.visualDensity,
   });
 
@@ -146,6 +150,7 @@ class AppButton extends StatelessWidget {
             ? t.primary.withValues(alpha: 0.08)
             : null,
         elevation: 0,
+        animationDuration: animationDuration,
         padding: resolvedPadding,
         visualDensity: visualDensity,
         shape: RoundedRectangleBorder(

@@ -4,6 +4,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../common/action/app_button.dart';
 
 /// Full-width animated toggle shown at the bottom of a grammar lesson. Unread
 /// state: `surfaceContainer` background, outline check icon, "Mark as read"
@@ -24,49 +25,43 @@ class LessonReadToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final l = context.l10n;
-    return Semantics(
-      label: isRead ? l.lessonMarkedCompleted : l.markLessonAsCompleted,
-      button: true,
-      toggled: isRead,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+    return TweenAnimationBuilder<double>(
+      duration: const Duration(milliseconds: 150),
+      tween: Tween<double>(end: isRead ? 1 : 0),
+      builder: (context, progress, child) {
+        return AppButton(
+          label: isRead ? l.lessonMarkedCompleted : l.markLessonAsCompleted,
+          onPressed: onTap,
+          toggled: isRead,
+          fullWidth: true,
+          animationDuration: Duration.zero,
+          visualDensity: VisualDensity.standard,
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimens.spaceLg,
             vertical: AppDimens.spaceMd,
           ),
-          decoration: BoxDecoration(
-            color: isRead ? t.successContainer : t.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-            border: Border.all(
-              color: isRead ? t.success : Colors.transparent,
-              width: AppDimens.borderWidthSelected,
-            ),
+          radius: AppDimens.radiusXl,
+          backgroundColor: Color.lerp(
+            t.surfaceContainer,
+            t.successContainer,
+            progress,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                isRead
-                    ? Icons.check_circle_rounded
-                    : Icons.check_circle_outline_rounded,
-                color: isRead ? t.success : t.onSurfaceVariant,
-                size: 20,
-              ),
-              const SizedBox(width: AppDimens.spaceSm),
-              Text(
-                isRead ? l.lessonMarkedCompleted : l.markLessonAsCompleted,
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: isRead ? t.success : t.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          foregroundColor: Color.lerp(t.onSurfaceVariant, t.success, progress),
+          side: BorderSide(
+            color: t.success.withValues(alpha: progress),
+            width: AppDimens.borderWidthSelected,
           ),
-        ),
-      ),
+          icon: Icon(
+            isRead
+                ? Icons.check_circle_rounded
+                : Icons.check_circle_outline_rounded,
+            size: 20,
+          ),
+          textStyle: AppTextStyles.labelLarge.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        );
+      },
     );
   }
 }
