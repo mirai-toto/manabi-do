@@ -61,16 +61,16 @@ final kanjiForVocabularyProvider = FutureProvider.family<List<Kanji>, int>(
 
 /// The kanji in a piece of Japanese text, in reading order and without
 /// repeats. Only the ones the app teaches come back.
-final kanjiInTextProvider = FutureProvider.family<List<Kanji>, String>((
-  ref,
-  text,
-) {
-  final List<String> characters = <String>{
-    for (final int rune in text.runes)
-      if (_isKanji(rune)) String.fromCharCode(rune),
-  }.toList();
-  return ref.watch(databaseProvider).getKanjiByCharacters(characters);
-});
+final kanjiInTextProvider = FutureProvider.family<List<Kanji>, String>(
+  (ref, text) =>
+      ref.watch(databaseProvider).getKanjiByCharacters(kanjiCharactersIn(text)),
+);
+
+/// Every kanji character in order of appearance, with repeats removed.
+List<String> kanjiCharactersIn(String text) => <String>{
+  for (final int rune in text.runes)
+    if (_isKanji(rune)) String.fromCharCode(rune),
+}.toList();
 
 /// CJK unified ideographs, plus extension A.
 bool _isKanji(int rune) =>

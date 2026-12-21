@@ -172,6 +172,7 @@
   "meaningsInEnglish": "En anglais",
   "translationCoarseNotice": "Le {language} n'a qu'une entrée pour ce mot : les sens anglais sont aussi affichés.",
   "writtenWith": "Écrit avec",
+  "kanjiNotInCurriculum": "Hors du programme de kanji",
   "youCanRead": "Vous pouvez lire",
   "ofWrittenJapanese": "de tout ce qui s'écrit en japonais",
   "coverageAtLeast": "au moins {percent} %",

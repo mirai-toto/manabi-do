@@ -12,40 +12,53 @@ import '../../providers/vocabulary_provider.dart';
 import '../../widgets/widgets.dart';
 import '../detail_navigation.dart';
 
-/// `SectionLabel` + the kanji a word is written with, each opening its own
-/// detail screen.
-///
-/// The mirror of [KanjiExampleWords], which lists words for a kanji. The join
-/// table it reads has existed since the single `kanji_id` column was replaced,
-/// but nothing showed it: a learner could get from 食 to 食事 and not back.
-///
-/// Absent entirely when the word has no kanji the app teaches, which is the
-/// common case for a kana word — a heading over nothing reads as a bug.
+/// The kanji a word is written with, including any outside the curriculum.
 class VocabularyKanjiList extends ConsumerWidget {
   final int vocabularyId;
-  const VocabularyKanjiList({super.key, required this.vocabularyId});
+  final String word;
+  const VocabularyKanjiList({
+    super.key,
+    required this.vocabularyId,
+    required this.word,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kanji = ref.watch(kanjiForVocabularyProvider(vocabularyId));
+    final List<String> characters = kanjiCharactersIn(word);
+    if (characters.isEmpty) return const SizedBox.shrink();
+    final List<Kanji>? kanji = ref
+        .watch(kanjiForVocabularyProvider(vocabularyId))
+        .asData
+        ?.value;
+    if (kanji == null) return const SizedBox.shrink();
     return KanjiListSection(
       title: context.l10n.writtenWith,
-      kanji: kanji.asData?.value ?? const <Kanji>[],
+      kanji: kanji,
+      characters: characters,
     );
   }
 }
 
-/// A titled card of kanji rows, each opening its own detail screen. Shared by
-/// a word's "written with" list and a sentence's kanji.
+/// A titled card of kanji rows. Only taught kanji open a detail screen.
 class KanjiListSection extends StatelessWidget {
   final String title;
   final List<Kanji> kanji;
+  final List<String>? characters;
 
-  const KanjiListSection({super.key, required this.title, required this.kanji});
+  const KanjiListSection({
+    super.key,
+    required this.title,
+    required this.kanji,
+    this.characters,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (kanji.isEmpty) return const SizedBox.shrink();
+    final Map<String, Kanji> byCharacter = {
+      for (final Kanji entry in kanji) entry.character: entry,
+    };
+    final Iterable<String> shown = characters ?? byCharacter.keys;
+    if (shown.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,19 +72,56 @@ class KanjiListSection extends StatelessWidget {
           ),
           child: Column(
             children: [
-              for (final (index, entry) in kanji.indexed) ...[
+              for (final (index, character) in shown.indexed) ...[
                 if (index > 0)
                   Divider(
                     height: 1,
                     thickness: 1,
                     color: context.tokens.outlineVariant,
                   ),
-                _KanjiRow(kanji: entry),
+                if (byCharacter[character] case final Kanji entry)
+                  _KanjiRow(kanji: entry)
+                else
+                  _UntaughtKanjiRow(character: character),
               ],
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+const double _kanjiCellSize = 48;
+const double _kanjiGlyphSize = 28;
+
+class _UntaughtKanjiRow extends StatelessWidget {
+  final String character;
+  const _UntaughtKanjiRow({required this.character});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppDimens.spaceSm),
+      child: Row(
+        children: [
+          CharacterCell(
+            character: character,
+            width: _kanjiCellSize,
+            height: _kanjiCellSize,
+            characterSize: _kanjiGlyphSize,
+          ),
+          const SizedBox(width: AppDimens.spaceMd),
+          Expanded(
+            child: Text(
+              context.l10n.kanjiNotInCurriculum,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: context.tokens.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -103,9 +153,9 @@ class _KanjiRow extends ConsumerWidget {
               CharacterCell(
                 character: kanji.character,
                 accentColor: color,
-                width: 48,
-                height: 48,
-                characterSize: 28,
+                width: _kanjiCellSize,
+                height: _kanjiCellSize,
+                characterSize: _kanjiGlyphSize,
               ),
               const SizedBox(width: AppDimens.spaceMd),
               Expanded(
