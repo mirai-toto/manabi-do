@@ -410,6 +410,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get writtenWith => 'Écrit avec';
 
   @override
+  String get kanjiNotInCurriculum => 'Hors du programme de kanji';
+
+  @override
   String get youCanRead => 'Vous pouvez lire';
 
   @override

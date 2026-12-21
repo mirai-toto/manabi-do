@@ -820,6 +820,12 @@ abstract class AppLocalizations {
   /// **'Written with'**
   String get writtenWith;
 
+  /// No description provided for @kanjiNotInCurriculum.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the kanji curriculum'**
+  String get kanjiNotInCurriculum;
+
   /// No description provided for @youCanRead.
   ///
   /// In en, this message translates to:

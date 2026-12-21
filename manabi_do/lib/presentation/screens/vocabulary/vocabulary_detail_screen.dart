@@ -53,7 +53,7 @@ class VocabularyDetailScreen extends ConsumerWidget {
               const SizedBox(height: AppDimens.spaceMd),
               _Meanings(entry: entry, fallback: meaning),
               const SizedBox(height: AppDimens.spaceMd),
-              VocabularyKanjiList(vocabularyId: entry.id),
+              VocabularyKanjiList(vocabularyId: entry.id, word: entry.word),
               const SizedBox(height: AppDimens.spaceMd),
               _Sentences(entry: entry, color: color),
             ],

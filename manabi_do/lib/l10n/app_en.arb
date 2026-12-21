@@ -225,6 +225,7 @@
     }
   },
   "writtenWith": "Written with",
+  "kanjiNotInCurriculum": "Not in the kanji curriculum",
   "youCanRead": "You can read",
   "ofWrittenJapanese": "of everything written in Japanese",
   "coverageAtLeast": "at least {percent}%",
